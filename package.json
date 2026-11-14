@@ -7,7 +7,7 @@
     "dev": "wrangler pages dev public",
     "build": "tailwindcss -i src/input.css -o public/styles.css --minify",
     "check": "node scripts/check.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler pages deploy public --project-name qr-art-studio-next --branch main"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17",

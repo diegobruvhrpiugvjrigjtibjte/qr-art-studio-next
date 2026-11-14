@@ -2,6 +2,8 @@
 
 Generatore di QR code artistici e personalizzabili. Tutta l'elaborazione avviene localmente nel browser: nessun account e nessun dato inviato a un server.
 
+**Demo:** https://qr-art-studio-next.pages.dev/
+
 ## Funzioni
 
 - Link, Wi-Fi, social, WhatsApp, vCard, file, media, eventi, testo ed email
