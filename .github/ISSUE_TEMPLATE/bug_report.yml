@@ -1,0 +1,27 @@
+name: Segnalazione bug
+description: Segnala un comportamento riproducibile di QR Art Studio
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    attributes:
+      label: Comportamento osservato
+      description: Spiega cosa è successo e cosa ti aspettavi.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Passaggi per riprodurre
+      placeholder: "1. Apri...\n2. Seleziona...\n3. Esporta..."
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser e sistema operativo
+      placeholder: "Chrome 142, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Informazioni aggiuntive
+      description: Screenshot o dettagli non sensibili.

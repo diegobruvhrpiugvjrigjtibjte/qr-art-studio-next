@@ -1,0 +1,19 @@
+name: Proposta funzione
+description: Suggerisci un miglioramento concreto
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    attributes:
+      label: Problema da risolvere
+      description: Descrivi il caso d'uso, non soltanto la soluzione.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Soluzione proposta
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Alternative considerate

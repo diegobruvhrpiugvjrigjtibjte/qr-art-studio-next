@@ -2,7 +2,6 @@
         // --- Translations ---
         const i18n = {
             it: {
-                verified: "SITO VERIFICATO 2026",
                 hero_desc: "La nuova frontiera del design digitale. Trasforma link e dati in capolavori scansionabili unici.",
                 btn_start: "CREA ORA",
                 back_home: "HOME",
@@ -24,10 +23,8 @@
                 step_1: "Inserisci il contenuto",
                 step_2: "Personalizza lo stile",
                 step_3: "Scarica in HD",
-                dash_title: "ANALYTICS GLOBALI (DEMO)"
             },
             en: {
-                verified: "VERIFIED SITE 2026",
                 hero_desc: "The new frontier of digital design. Transform links and data into unique scannable masterpieces.",
                 btn_start: "CREATE NOW",
                 back_home: "HOME",
@@ -49,7 +46,6 @@
                 step_1: "Enter content",
                 step_2: "Customize style",
                 step_3: "Download in HD",
-                dash_title: "GLOBAL ANALYTICS (DEMO)"
             }
         };
 
@@ -89,6 +85,16 @@
             switchTab('url');
             updateLang();
             initThemeCustomizer();
+            renderHistory();
+            const params = new URLSearchParams(location.search);
+            if (params.has('studio')) {
+                document.getElementById('landing-page').style.display = 'none';
+                document.getElementById('app-interface').classList.remove('hidden');
+            }
+            if (params.has('demo')) {
+                state.data = 'https://qr-art-studio-next.pages.dev/';
+                renderCanvas();
+            }
             
             // Animation for charts on load (simple simulation)
             setTimeout(() => {
@@ -148,6 +154,24 @@
                 app.classList.remove('hidden');
                 app.classList.add('fade-in');
             }, 400);
+        }
+
+        function setActionStatus(message, isError = false) {
+            const target = document.getElementById('action-status');
+            if (!target) return;
+            target.textContent = message;
+            target.classList.toggle('text-red-600', isError);
+            target.classList.toggle('text-emerald-600', !isError && Boolean(message));
+        }
+
+        function resetEditor() {
+            document.querySelectorAll('#app-interface input:not([type="color"]), #app-interface textarea').forEach((field) => {
+                if (field.type !== 'file') field.value = '';
+            });
+            state.data = '';
+            switchTab('url');
+            applyPreset('classic');
+            setActionStatus('Editor ripristinato.');
         }
 
         function toggleLang() {
@@ -439,10 +463,96 @@
         }
 
         function downloadCanvas() {
-            canvas.toBlob(blob => {
+            if (!state.data) return setActionStatus('Inserisci prima un contenuto.', true);
+            const size = Number(document.getElementById('export-size').value || 1024);
+            const format = document.getElementById('export-format').value || 'png';
+            const output = document.createElement('canvas');
+            output.width = size;
+            output.height = size;
+            output.getContext('2d').drawImage(canvas, 0, 0, size, size);
+            output.toBlob(blob => {
+                if (!blob) return setActionStatus('Esportazione non riuscita.', true);
                 const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.download = `QR-Studio-Verified-${Date.now()}.png`; a.href = url;
+                const a = document.createElement('a'); a.download = `qr-art-studio-${size}px-${Date.now()}.${format}`; a.href = url;
                 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+                saveCurrentToHistory(false);
+                setActionStatus(`File ${format.toUpperCase()} da ${size}px scaricato.`);
+            }, `image/${format}`, .92);
+        }
+
+        async function copyQRContent() {
+            if (!state.data) return setActionStatus('Non c’è ancora un contenuto da copiare.', true);
+            try {
+                await navigator.clipboard.writeText(state.data);
+                setActionStatus('Contenuto copiato negli appunti.');
+            } catch {
+                setActionStatus('Il browser non consente la copia automatica.', true);
+            }
+        }
+
+        function getHistory() {
+            try { return JSON.parse(localStorage.getItem('qr-art-history') || '[]'); }
+            catch { return []; }
+        }
+
+        function saveCurrentToHistory(showStatus = true) {
+            if (!state.data) return showStatus && setActionStatus('Crea prima un QR da salvare.', true);
+            const history = getHistory().filter((item) => item.data !== state.data);
+            history.unshift({ type: state.type, data: state.data, savedAt: Date.now() });
+            localStorage.setItem('qr-art-history', JSON.stringify(history.slice(0, 8)));
+            renderHistory();
+            if (showStatus) setActionStatus('QR salvato nella cronologia locale.');
+        }
+
+        function loadHistoryItem(index) {
+            const item = getHistory()[index];
+            if (!item) return;
+            state.type = item.type;
+            state.data = item.data;
+            renderCanvas();
+            setActionStatus(`QR ${item.type.toUpperCase()} caricato dalla cronologia.`);
+        }
+
+        function removeHistoryItem(index) {
+            const history = getHistory();
+            history.splice(index, 1);
+            localStorage.setItem('qr-art-history', JSON.stringify(history));
+            renderHistory();
+        }
+
+        function clearHistory() {
+            localStorage.removeItem('qr-art-history');
+            renderHistory();
+            setActionStatus('Cronologia locale svuotata.');
+        }
+
+        function renderHistory() {
+            const target = document.getElementById('history-list');
+            if (!target) return;
+            const history = getHistory();
+            target.replaceChildren();
+            if (!history.length) {
+                const empty = document.createElement('p');
+                empty.className = 'history-empty';
+                empty.textContent = 'Nessun QR salvato.';
+                target.appendChild(empty);
+                return;
+            }
+            history.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'history-item';
+                const open = document.createElement('button');
+                open.type = 'button'; open.title = 'Carica QR'; open.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square"></i>';
+                open.addEventListener('click', () => loadHistoryItem(index));
+                const text = document.createElement('div');
+                const type = document.createElement('strong'); type.textContent = item.type;
+                const data = document.createElement('span'); data.textContent = item.data;
+                text.append(type, data);
+                const remove = document.createElement('button');
+                remove.type = 'button'; remove.className = 'history-remove'; remove.title = 'Rimuovi'; remove.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                remove.addEventListener('click', () => removeHistoryItem(index));
+                row.append(open, text, remove);
+                target.appendChild(row);
             });
         }
     
