@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "pattern": "qr.vaultsemplice.com",
+      "pattern": "qrstudio.vaultsemplice.com",
       "custom_domain": true
     }
   ]
