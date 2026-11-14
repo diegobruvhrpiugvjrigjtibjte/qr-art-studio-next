@@ -5,6 +5,12 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "qr.vaultsemplice.com",
+      "custom_domain": true
+    }
+  ]
 }
 
