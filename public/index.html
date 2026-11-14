@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Art Studio - Generatore QR Code Gratuito 2026</title>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Generator Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <meta name="description" content="Crea QR code artistici e personalizzati direttamente nel browser, senza account e senza inviare dati a server esterni.">
+    <meta name="theme-color" content="#111827">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- Background -->
+    <div class="animated-bg"></div>
+
+    <aside class="theme-customizer" aria-label="Personalizza lo sfondo">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-expanded="false" aria-controls="theme-panel" title="Personalizza sfondo">
+            <i class="fa-solid fa-palette" aria-hidden="true"></i>
+        </button>
+        <div id="theme-panel" class="theme-panel" hidden>
+            <div>
+                <strong>Sfondo</strong>
+                <small>Scegli una palette o crea la tua.</small>
+            </div>
+            <div class="theme-swatches" role="group" aria-label="Palette sfondo">
+                <button type="button" data-theme="aurora" class="theme-swatch is-active" aria-label="Aurora"></button>
+                <button type="button" data-theme="sunset" class="theme-swatch" aria-label="Tramonto"></button>
+                <button type="button" data-theme="ocean" class="theme-swatch" aria-label="Oceano"></button>
+                <button type="button" data-theme="night" class="theme-swatch" aria-label="Notte"></button>
+            </div>
+            <div class="theme-colors">
+                <label>Colore A <input id="theme-color-a" type="color" value="#6d5dfc"></label>
+                <label>Colore B <input id="theme-color-b" type="color" value="#0ea5e9"></label>
+            </div>
+            <button id="theme-motion" class="motion-button" type="button">Animazione: attiva</button>
+        </div>
+    </aside>
+
+    <!-- Language Toggle -->
+    <div class="fixed top-6 right-6 z-[100]">
+        <button onclick="toggleLang()" class="glass-panel px-5 py-2.5 rounded-full font-bold text-sm hover:bg-white transition-all hover:scale-105 flex items-center gap-2 shadow-lg">
+            <i class="fa-solid fa-earth-europe text-indigo-600"></i> <span id="lang-display" class="text-slate-700">IT</span>
+        </button>
+    </div>
+
+    <!-- LANDING PAGE -->
+    <section id="landing-page" class="w-full relative z-50 overflow-y-auto overflow-x-hidden">
+        
+        <!-- Hero Section -->
+        <div class="min-h-screen flex flex-col items-center justify-center p-6">
+            <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <!-- Left Text (SEO OPTIMIZED) -->
+                <div class="space-y-8 text-center lg:text-left text-white drop-shadow-lg relative z-10">
+                    <div class="inline-flex items-center gap-3 glass-panel px-5 py-2 rounded-full text-slate-800 text-xs font-bold mb-2 backdrop-blur-xl border-white/50">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 verified-pulse"></span>
+                        <span data-i18n="verified">VERIFIED STUDIO 2026</span>
+                    </div>
+                    
+                    <!-- H1 SEO Oriented -->
+                    <h1 class="text-5xl lg:text-7xl font-black leading-tight tracking-tighter title-font" data-i18n="h1_main">
+                        Generatore di QR code <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-300 to-cyan-300">artistici gratuito</span>
+                    </h1>
+                    
+                    <!-- H2 SEO Oriented -->
+                    <h2 class="text-xl lg:text-2xl font-medium opacity-90 max-w-lg mx-auto lg:mx-0 leading-relaxed text-slate-100" data-i18n="h2_sub">
+                        Crea QR code personalizzati, scansionabili e ad alta risoluzione, direttamente dal browser.
+                    </h2>
+
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start pt-4">
+                        <button onclick="enterApp()" class="group relative px-10 py-5 bg-white text-slate-900 rounded-2xl font-black text-lg shadow-[0_20px_50px_-12px_rgba(255,255,255,0.5)] hover:shadow-[0_25px_60px_-12px_rgba(255,255,255,0.7)] hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+                            <span class="relative z-10 flex items-center gap-3">
+                                <i class="fa-solid fa-wand-magic-sparkles text-indigo-600 text-xl group-hover:rotate-12 transition-transform duration-300"></i> 
+                                <span data-i18n="btn_start">CREA ORA</span>
+                            </span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-indigo-50 to-blue-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        </button>
+                    </div>
+
+                    <!-- SEO Paragraph -->
+                    <p class="text-sm font-light opacity-80 max-w-lg mx-auto lg:mx-0 border-l-2 border-white/30 pl-4 leading-relaxed" data-i18n="seo_text">
+                        QR Art Studio è uno strumento online gratuito per creare QR code artistici e personalizzati.
+                        Supporta link, Wi-Fi, social network e testo, senza login e senza salvare dati.
+                        Tutto avviene localmente nel browser, con esportazione fino a 4K.
+                    </p>
+
+                    <!-- How It Works (Steps) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-white/20">
+                        <div class="text-center lg:text-left">
+                            <div class="text-2xl font-black title-font text-yellow-300 mb-1">1</div>
+                            <h3 class="text-sm font-bold uppercase opacity-90" data-i18n="step_1">Inserisci il contenuto</h3>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <div class="text-2xl font-black title-font text-pink-300 mb-1">2</div>
+                            <h3 class="text-sm font-bold uppercase opacity-90" data-i18n="step_2">Personalizza lo stile</h3>
+                        </div>
+                        <div class="text-center lg:text-left">
+                            <div class="text-2xl font-black title-font text-cyan-300 mb-1">3</div>
+                            <h3 class="text-sm font-bold uppercase opacity-90" data-i18n="step_3">Scarica in HD</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual (Stats & Trust) -->
+                <div class="relative hidden lg:block h-[600px] pointer-events-none flex flex-col justify-center">
+                     <div class="glass-panel p-8 rounded-[3rem] border border-white/30 shadow-2xl relative z-10 floating">
+                         <div class="grid grid-cols-3 gap-6 text-center text-white">
+                            <div>
+                                <div class="text-5xl font-black title-font text-yellow-300">∞</div>
+                                <div class="text-[10px] font-bold uppercase opacity-70 tracking-widest mt-2">Unlimited</div>
+                            </div>
+                            <div>
+                                <div class="text-5xl font-black title-font text-cyan-300">4K</div>
+                                <div class="text-[10px] font-bold uppercase opacity-70 tracking-widest mt-2">Resolution</div>
+                            </div>
+                            <div>
+                                <div class="text-5xl font-black title-font text-emerald-300">100%</div>
+                                <div class="text-[10px] font-bold uppercase opacity-70 tracking-widest mt-2">Privacy</div>
+                            </div>
+                         </div>
+                     </div>
+                     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[100px] -z-10"></div>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-white/50">
+                <i class="fa-solid fa-chevron-down text-2xl"></i>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- APP INTERFACE -->
+    <section id="app-interface" class="hidden min-h-screen pb-20 pt-6 px-4 md:px-8">
+        
+        <!-- Header -->
+        <nav class="glass-panel rounded-3xl mx-auto max-w-[1400px] px-8 py-5 mb-10 flex justify-between items-center sticky top-6 z-40 shadow-xl transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center text-white shadow-lg ring-4 ring-white/30">
+                    <i class="fa-solid fa-qrcode text-xl"></i>
+                </div>
+                <div class="flex flex-col">
+                    <h1 class="text-2xl font-black leading-none title-font tracking-tight text-slate-800">QR ART</h1>
+                    <span class="text-[10px] font-bold text-indigo-600 tracking-[0.2em] uppercase">Studio 2026</span>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="group flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-slate-100/50 transition">
+                <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm group-hover:scale-110 transition text-slate-400">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-500 group-hover:text-slate-800 transition" data-i18n="back_home">HOME</span>
+            </button>
+        </nav>
+
+        <!-- Main Layout -->
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 mb-20">
+            
+            <!-- LEFT: Editor Area -->
+            <div class="lg:col-span-7 space-y-8">
+                
+                <!-- 1. CONTENT SELECTOR -->
+                <div class="glass-panel rounded-[2.5rem] p-8 relative overflow-hidden transition-all hover:shadow-2xl duration-500">
+                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <h2 class="text-xl font-black mb-8 flex items-center gap-3 text-slate-800">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-indigo-500/30">1</span>
+                        <span data-i18n="sec_content">COSA VUOI CREARE?</span>
+                    </h2>
+
+                    <!-- Icon Grid -->
+                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-4" id="tabs-container">
+                        <!-- JS Injected -->
+                    </div>
+
+                    <!-- Dynamic Input Form -->
+                    <div class="mt-8 bg-white/50 backdrop-blur-md rounded-3xl p-8 border border-white/60 shadow-[inset_0_2px_4px_rgba(255,255,255,0.8)] relative">
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-1 bg-slate-200/50 rounded-b-xl"></div>
+                        
+                        <!-- URL -->
+                        <div id="form-url" class="form-section">
+                            <label class="label-text" data-i18n="lbl_url">INDIRIZZO WEB</label>
+                            <div class="relative group">
+                                <i class="fa-solid fa-globe absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition"></i>
+                                <input type="url" id="url-input" placeholder="https://www.esempio.com" class="glass-input pl-12" oninput="updateQRData()">
+                            </div>
+                        </div>
+
+                        <!-- WiFi -->
+                        <div id="form-wifi" class="form-section hidden space-y-5">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="label-text">NOME RETE (SSID)</label>
+                                    <div class="relative group">
+                                        <i class="fa-solid fa-wifi absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-500 transition"></i>
+                                        <input type="text" id="wifi-ssid" placeholder="WiFi Name" class="glass-input pl-12" oninput="updateQRData()">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="label-text">PASSWORD</label>
+                                    <div class="relative group">
+                                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-cyan-500 transition"></i>
+                                        <input type="text" id="wifi-pass" placeholder="Password" class="glass-input pl-12" oninput="updateQRData()">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="label-text">SICUREZZA</label>
+                                <select id="wifi-type" class="glass-input cursor-pointer" onchange="updateQRData()">
+                                    <option value="WPA">WPA/WPA2 (Standard)</option>
+                                    <option value="WEP">WEP (Old)</option>
+                                    <option value="nopass">Nessuna (Aperta)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Social -->
+                        <div id="form-social" class="form-section hidden space-y-4">
+                            <label class="label-text">PROFILO SOCIAL</label>
+                            <div class="flex gap-3">
+                                <div class="w-1/3 min-w-[140px]">
+                                    <select id="social-select" class="glass-input cursor-pointer h-full" onchange="updateQRData()">
+                                        <option value="instagram">Instagram</option>
+                                        <option value="facebook">Facebook</option>
+                                        <option value="tiktok">TikTok</option>
+                                        <option value="twitter">X (Twitter)</option>
+                                        <option value="youtube">YouTube</option>
+                                    </select>
+                                </div>
+                                <div class="flex-1 relative group">
+                                    <i class="fa-solid fa-at absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-pink-500 transition"></i>
+                                    <input type="text" id="social-input" placeholder="username" class="glass-input pl-10" oninput="updateQRData()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Call/WhatsApp/SMS (Prefixes) -->
+                        <div id="form-call" class="form-section hidden">
+                             <label class="label-text" data-i18n="lbl_phone">NUMERO DI TELEFONO</label>
+                             <div class="flex gap-3">
+                                 <select id="call-prefix" class="glass-input w-28 text-sm" onchange="updateQRData()"></select>
+                                 <input type="tel" id="call-input" placeholder="333 1234567" class="glass-input flex-1" oninput="updateQRData()">
+                             </div>
+                        </div>
+                        
+                        <div id="form-whatsapp" class="form-section hidden space-y-4">
+                             <div>
+                                <label class="label-text" data-i18n="lbl_phone">NUMERO WHATSAPP</label>
+                                <div class="flex gap-3">
+                                    <select id="wa-prefix" class="glass-input w-28 text-sm" onchange="updateQRData()"></select>
+                                    <input type="tel" id="wa-phone" placeholder="333 1234567" class="glass-input flex-1" oninput="updateQRData()">
+                                </div>
+                             </div>
+                             <div>
+                                <label class="label-text">MESSAGGIO (OPZIONALE)</label>
+                                <textarea id="wa-msg" rows="2" placeholder="Ciao! Vorrei info..." class="glass-input resize-none" oninput="updateQRData()"></textarea>
+                             </div>
+                        </div>
+
+                        <div id="form-sms" class="form-section hidden space-y-4">
+                             <div>
+                                <label class="label-text" data-i18n="lbl_phone">DESTINATARIO</label>
+                                <div class="flex gap-3">
+                                    <select id="sms-prefix" class="glass-input w-28 text-sm" onchange="updateQRData()"></select>
+                                    <input type="tel" id="sms-phone" placeholder="333 1234567" class="glass-input flex-1" oninput="updateQRData()">
+                                </div>
+                             </div>
+                             <div>
+                                <label class="label-text">TESTO SMS</label>
+                                <textarea id="sms-msg" rows="2" placeholder="Scrivi qui..." class="glass-input resize-none" oninput="updateQRData()"></textarea>
+                             </div>
+                        </div>
+                        
+                        <!-- Text -->
+                        <div id="form-text" class="form-section hidden">
+                             <label class="label-text" data-i18n="lbl_text">CONTENUTO TESTUALE</label>
+                             <textarea id="text-input" rows="5" placeholder="Digita il tuo testo..." class="glass-input resize-none" oninput="updateQRData()"></textarea>
+                        </div>
+
+                        <!-- File / Media / Email / Event / VCard -->
+                         <div id="form-file" class="form-section hidden"><label class="label-text">LINK DEL FILE (DRIVE/DROPBOX)</label><input type="url" id="file-input" placeholder="https://..." class="glass-input" oninput="updateQRData()"></div>
+                         <div id="form-media" class="form-section hidden"><label class="label-text">LINK MULTIMEDIALE</label><input type="url" id="media-input" placeholder="https://..." class="glass-input" oninput="updateQRData()"></div>
+                         <div id="form-email" class="form-section hidden space-y-3"><label class="label-text">DESTINATARIO</label><input type="email" id="email-addr" placeholder="email@esempio.com" class="glass-input" oninput="updateQRData()"><label class="label-text">OGGETTO</label><input type="text" id="email-subj" class="glass-input" oninput="updateQRData()"><label class="label-text">MESSAGGIO</label><textarea id="email-body" class="glass-input" rows="3" oninput="updateQRData()"></textarea></div>
+                         <div id="form-event" class="form-section hidden space-y-3"><label class="label-text">TITOLO EVENTO</label><input type="text" id="event-title" class="glass-input" oninput="updateQRData()"><div class="grid grid-cols-2 gap-3"><div><label class="label-text">INIZIO</label><input type="datetime-local" id="event-start" class="glass-input text-sm" oninput="updateQRData()"></div><div><label class="label-text">FINE</label><input type="datetime-local" id="event-end" class="glass-input text-sm" oninput="updateQRData()"></div></div></div>
+                         <div id="form-vcard" class="form-section hidden space-y-3"><div class="grid grid-cols-2 gap-3"><div><label class="label-text">NOME</label><input type="text" id="vcard-name" class="glass-input" oninput="updateQRData()"></div><div><label class="label-text">COGNOME</label><input type="text" id="vcard-surname" class="glass-input" oninput="updateQRData()"></div></div><label class="label-text">TELEFONO</label><input type="tel" id="vcard-phone" class="glass-input" oninput="updateQRData()"></div>
+                    </div>
+                </div>
+
+                <!-- 2. DESIGN EDITOR -->
+                <div class="glass-panel rounded-[2.5rem] p-8 transition-all hover:shadow-2xl duration-500 relative overflow-hidden">
+                    <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-pink-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                    <h2 class="text-xl font-black mb-8 flex items-center gap-3 text-slate-800">
+                        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-sm font-bold shadow-lg shadow-rose-500/30">2</span>
+                        <span data-i18n="sec_design">STILE & GRAFICA</span>
+                    </h2>
+
+                    <!-- Presets -->
+                    <div class="flex gap-4 overflow-x-auto pb-6 mb-2 scrollbar-hide px-1">
+                         <div onclick="applyPreset('classic')" class="flex-shrink-0 w-24 h-28 rounded-2xl bg-white/60 border border-white hover:scale-105 hover:bg-white hover:shadow-lg transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group">
+                             <div class="w-10 h-10 bg-slate-900 rounded-lg shadow-sm group-hover:scale-110 transition"></div>
+                             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Classic</span>
+                         </div>
+                         <div onclick="applyPreset('insta')" class="flex-shrink-0 w-24 h-28 rounded-2xl bg-gradient-to-br from-amber-200 via-pink-300 to-purple-400 hover:scale-105 hover:shadow-lg hover:shadow-pink-500/20 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group text-white">
+                             <i class="fa-brands fa-instagram text-3xl drop-shadow-md group-hover:scale-110 transition"></i>
+                             <span class="text-[10px] font-bold uppercase tracking-wide drop-shadow">Social</span>
+                         </div>
+                         <div onclick="applyPreset('whatsapp')" class="flex-shrink-0 w-24 h-28 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-600 hover:scale-105 hover:shadow-lg hover:shadow-green-500/20 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group text-white">
+                             <i class="fa-brands fa-whatsapp text-3xl drop-shadow-md group-hover:scale-110 transition"></i>
+                             <span class="text-[10px] font-bold uppercase tracking-wide drop-shadow">Chat</span>
+                         </div>
+                         <div onclick="applyPreset('love')" class="flex-shrink-0 w-24 h-28 rounded-2xl bg-gradient-to-br from-rose-400 to-red-600 hover:scale-105 hover:shadow-lg hover:shadow-red-500/20 transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group text-white">
+                             <i class="fa-solid fa-heart text-3xl drop-shadow-md group-hover:scale-110 transition"></i>
+                             <span class="text-[10px] font-bold uppercase tracking-wide drop-shadow">Love</span>
+                         </div>
+                         <div onclick="applyPreset('dark')" class="flex-shrink-0 w-24 h-28 rounded-2xl bg-slate-900 hover:scale-105 hover:shadow-lg transition-all cursor-pointer flex flex-col items-center justify-center gap-2 group text-white border border-slate-700">
+                             <i class="fa-solid fa-moon text-3xl text-yellow-400 drop-shadow-md group-hover:scale-110 transition"></i>
+                             <span class="text-[10px] font-bold uppercase tracking-wide">Dark</span>
+                         </div>
+                    </div>
+
+                    <!-- Editor Tabs Nav -->
+                    <div class="flex border-b border-slate-200/60 mb-6 overflow-x-auto">
+                        <button onclick="toggleDesignTab('modules')" id="tab-modules" class="px-6 py-3 text-xs font-black border-b-2 border-indigo-600 text-indigo-600 tracking-wider transition-colors">FORME</button>
+                        <button onclick="toggleDesignTab('colors')" id="tab-colors" class="px-6 py-3 text-xs font-black border-b-2 border-transparent text-slate-400 hover:text-slate-800 tracking-wider transition-colors">COLORI</button>
+                        <button onclick="toggleDesignTab('eyes')" id="tab-eyes" class="px-6 py-3 text-xs font-black border-b-2 border-transparent text-slate-400 hover:text-slate-800 tracking-wider transition-colors">OCCHI</button>
+                        <button onclick="toggleDesignTab('frame')" id="tab-frame" class="px-6 py-3 text-xs font-black border-b-2 border-transparent text-slate-400 hover:text-slate-800 tracking-wider transition-colors">CORNICE</button>
+                        <button onclick="toggleDesignTab('logo')" id="tab-logo" class="px-6 py-3 text-xs font-black border-b-2 border-transparent text-slate-400 hover:text-slate-800 tracking-wider transition-colors">LOGO</button>
+                    </div>
+
+                    <!-- Panels -->
+                    <div id="design-modules" class="design-panel">
+                        <label class="label-text mb-4">STILE PUNTINI</label>
+                        <div class="grid grid-cols-5 gap-4">
+                             <button onclick="setModuleStyle('square')" class="aspect-square bg-white rounded-xl border-2 border-transparent hover:border-blue-400 hover:bg-blue-50 flex items-center justify-center transition shadow-sm"><div class="w-5 h-5 bg-slate-800"></div></button>
+                             <button onclick="setModuleStyle('rounded')" class="aspect-square bg-white rounded-xl border-2 border-transparent hover:border-blue-400 hover:bg-blue-50 flex items-center justify-center transition shadow-sm"><div class="w-5 h-5 bg-slate-800 rounded-md"></div></button>
+                             <button onclick="setModuleStyle('dots')" class="aspect-square bg-white rounded-xl border-2 border-transparent hover:border-blue-400 hover:bg-blue-50 flex items-center justify-center transition shadow-sm"><div class="w-5 h-5 bg-slate-800 rounded-full"></div></button>
+                             <button onclick="setModuleStyle('diamond')" class="aspect-square bg-white rounded-xl border-2 border-transparent hover:border-blue-400 hover:bg-blue-50 flex items-center justify-center transition shadow-sm"><div class="w-5 h-5 bg-slate-800 rotate-45"></div></button>
+                             <button onclick="setModuleStyle('star')" class="aspect-square bg-white rounded-xl border-2 border-transparent hover:border-blue-400 hover:bg-blue-50 flex items-center justify-center transition shadow-sm"><i class="fa-solid fa-star text-slate-800 text-sm"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="design-colors" class="design-panel hidden space-y-6">
+                        <div>
+                            <label class="label-text">MODALITÀ</label>
+                            <select id="color-mode" onchange="updateDesign()" class="glass-input cursor-pointer">
+                                <option value="solid">Tinta Unita</option>
+                                <option value="gradient-linear">Sfumatura Lineare</option>
+                                <option value="gradient-radial">Sfumatura Radiale</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="label-text">PALETTE COLORI</label>
+                            <div class="flex gap-4">
+                                 <div class="flex-1">
+                                     <input type="color" id="col-1" value="#000000" onchange="updateDesign()" class="h-12 w-full rounded-xl cursor-pointer border-2 border-white shadow-sm transition hover:scale-105">
+                                 </div>
+                                 <div class="flex-1 hidden" id="col-2-container">
+                                     <input type="color" id="col-2" value="#4f46e5" onchange="updateDesign()" class="h-12 w-full rounded-xl cursor-pointer border-2 border-white shadow-sm transition hover:scale-105">
+                                 </div>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-200/50">
+                             <label class="label-text">SFONDO</label>
+                             <div class="flex gap-3 items-center">
+                                 <input type="color" id="col-bg" value="#ffffff" onchange="updateDesign()" class="h-10 w-14 rounded-lg cursor-pointer border border-white shadow-sm">
+                                 <div class="flex-1 relative">
+                                     <input type="file" id="bg-img-input" accept="image/*" onchange="handleBgImage(this)" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                                 </div>
+                             </div>
+                             <button onclick="clearBgImage()" id="clear-bg-btn" class="text-[10px] font-bold text-red-500 mt-2 hover:underline hidden"><i class="fa-solid fa-trash mr-1"></i> RIMUOVI IMMAGINE</button>
+                        </div>
+                    </div>
+
+                    <div id="design-eyes" class="design-panel hidden">
+                         <label class="label-text mb-4">FORMA ANGOLI</label>
+                         <div class="grid grid-cols-4 gap-4 mb-6">
+                             <button onclick="setEyeStyle('square')" class="aspect-square bg-white rounded-xl border hover:border-blue-400 flex items-center justify-center transition"><div class="w-8 h-8 border-[5px] border-slate-800"></div></button>
+                             <button onclick="setEyeStyle('circle')" class="aspect-square bg-white rounded-xl border hover:border-blue-400 flex items-center justify-center transition"><div class="w-8 h-8 border-[5px] border-slate-800 rounded-full"></div></button>
+                             <button onclick="setEyeStyle('rounded')" class="aspect-square bg-white rounded-xl border hover:border-blue-400 flex items-center justify-center transition"><div class="w-8 h-8 border-[5px] border-slate-800 rounded-xl"></div></button>
+                             <button onclick="setEyeStyle('leaf')" class="aspect-square bg-white rounded-xl border hover:border-blue-400 flex items-center justify-center transition"><div class="w-8 h-8 border-[5px] border-slate-800 rounded-tr-2xl rounded-bl-2xl"></div></button>
+                         </div>
+                         <div class="bg-white/50 p-4 rounded-xl border border-white">
+                             <label class="flex items-center gap-3 text-sm font-bold text-slate-700 cursor-pointer">
+                                 <input type="checkbox" id="eye-color-custom" onchange="updateDesign()" class="w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300"> 
+                                 Colore Occhi Personalizzato
+                                 <input type="color" id="eye-color" value="#000000" onchange="updateDesign()" disabled class="h-8 w-12 rounded ml-auto cursor-pointer disabled:opacity-30">
+                             </label>
+                         </div>
+                    </div>
+
+                    <div id="design-frame" class="design-panel hidden space-y-5">
+                         <div>
+                             <label class="label-text mb-3">TIPO CORNICE</label>
+                             <div class="flex gap-2">
+                                 <button onclick="setFrame('none')" class="flex-1 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50 transition">NESSUNA</button>
+                                 <button onclick="setFrame('simple')" class="flex-1 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50 transition">BOX</button>
+                                 <button onclick="setFrame('bottom')" class="flex-1 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50 transition">TESTO</button>
+                                 <button onclick="setFrame('bubble')" class="flex-1 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-50 transition">BALLOON</button>
+                             </div>
+                         </div>
+                         <div id="frame-text-group" class="hidden animate-fade-in-up">
+                             <label class="label-text">TESTO & COLORE</label>
+                             <div class="flex gap-3">
+                                <input type="text" id="frame-text" value="SCAN ME" oninput="updateDesign()" class="glass-input text-center font-bold uppercase tracking-widest">
+                                <input type="color" id="frame-color" value="#000000" onchange="updateDesign()" class="h-auto w-16 rounded-xl cursor-pointer border-2 border-white shadow-sm">
+                             </div>
+                         </div>
+                    </div>
+
+                    <div id="design-logo" class="design-panel hidden">
+                         <label class="label-text mb-3">ICONA PREDEFINITA</label>
+                         <div class="flex flex-wrap gap-3 mb-6">
+                             <button onclick="setLogo('none')" class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-red-50 hover:border-red-200 transition text-slate-400 hover:text-red-500"><i class="fa-solid fa-ban"></i></button>
+                             <button onclick="setLogo('instagram')" class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-pink-50 hover:border-pink-200 transition text-pink-600 text-xl"><i class="fa-brands fa-instagram"></i></button>
+                             <button onclick="setLogo('whatsapp')" class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-green-50 hover:border-green-200 transition text-green-600 text-xl"><i class="fa-brands fa-whatsapp"></i></button>
+                             <button onclick="setLogo('facebook')" class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-blue-50 hover:border-blue-200 transition text-blue-600 text-xl"><i class="fa-brands fa-facebook"></i></button>
+                             <button onclick="setLogo('heart')" class="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-red-50 hover:border-red-200 transition text-red-500 text-xl"><i class="fa-solid fa-heart"></i></button>
+                         </div>
+                         <div class="bg-blue-50/50 border border-blue-100 p-4 rounded-xl">
+                             <label class="label-text text-blue-500">CARICA IL TUO LOGO</label>
+                             <input type="file" accept="image/*" onchange="handleCustomLogo(this)" class="glass-input mt-2 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 cursor-pointer">
+                         </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT: Live Preview -->
+            <div class="lg:col-span-5">
+                <div class="sticky top-32">
+                    <div class="glass-panel rounded-[3rem] p-10 text-center relative border border-white/60 shadow-2xl shadow-indigo-500/20 backdrop-blur-3xl overflow-hidden group">
+                        
+                        <!-- Glow effect behind -->
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-500/30 rounded-full blur-3xl -z-10 group-hover:bg-pink-500/30 transition-colors duration-700"></div>
+
+                        <h2 class="text-3xl font-black mb-2 title-font tracking-tight text-slate-800" data-i18n="preview_title">ANTEPRIMA</h2>
+                        <p class="text-xs font-bold text-slate-400 mb-10 uppercase tracking-[0.2em]" data-i18n="preview_sub">Live Rendering</p>
+                        
+                        <!-- Canvas Frame -->
+                        <div id="canvas-wrapper" class="mx-auto mb-10 p-4 bg-white/80 rounded-[2rem] shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1),inset_0_0_0_1px_rgba(255,255,255,1)] flex items-center justify-center relative transition-all duration-300 transform group-hover:scale-[1.02]" style="width: 300px; height: 300px;">
+                            <div id="placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-300 animate-pulse">
+                                <i class="fa-solid fa-paintbrush text-5xl mb-3 text-slate-200"></i>
+                                <span class="text-xs font-bold uppercase tracking-wider">Generating Art...</span>
+                            </div>
+                            <canvas id="qr-canvas" width="1000" height="1000" class="w-full h-full object-contain z-10 hidden rounded-2xl"></canvas>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="space-y-5">
+                            <button onclick="downloadCanvas()" id="download-btn" disabled class="w-full py-5 bg-slate-900 hover:bg-black text-white rounded-2xl font-black text-xl shadow-2xl shadow-slate-900/30 transform active:scale-95 transition-all flex justify-center items-center gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
+                                <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center group-hover:bg-white/30 transition">
+                                    <i class="fa-solid fa-download text-sm group-hover:animate-bounce"></i>
+                                </div>
+                                <span data-i18n="btn_download">SCARICA HD</span>
+                            </button>
+                            
+                            <div class="flex justify-center items-center gap-6 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-star text-yellow-400"></i> 4000px Quality</span>
+                                <span class="flex items-center gap-1"><i class="fa-solid fa-lock text-green-500"></i> Client-Side Only</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-32 text-center pb-8 opacity-70 hover:opacity-100 transition">
+            <div class="inline-flex items-center gap-2 glass-panel px-4 py-2 rounded-full text-[10px] font-bold border-white/50">
+                 <i class="fa-solid fa-shield-cat text-indigo-500 text-lg mr-1"></i> 
+                 <span>Official Verified Site 2026 • QR Art Studio</span>
+            </div>
+        </footer>
+
+    </section>
+    <script src="app.js"></script>
+</body>
+</html>
