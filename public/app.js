@@ -92,7 +92,7 @@
                 document.getElementById('app-interface').classList.remove('hidden');
             }
             if (params.has('demo')) {
-                state.data = 'https://qr-art-studio-next.pages.dev/';
+                state.data = 'https://qr-art-studio.vaultsemplice.com/';
                 renderCanvas();
             }
             

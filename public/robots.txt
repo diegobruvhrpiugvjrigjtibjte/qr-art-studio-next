@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://qr-art-studio-next.pages.dev/sitemap.xml
+Sitemap: https://qr-art-studio.vaultsemplice.com/sitemap.xml

@@ -2,7 +2,7 @@
 
 Generatore open source di QR code personalizzabili, eseguito interamente nel browser.
 
-**Applicazione:** https://qr-art-studio-next.pages.dev/
+**Applicazione:** https://qr-art-studio.vaultsemplice.com/
 
 ![Anteprima di QR Art Studio](docs/screenshots/hero.png)
 
