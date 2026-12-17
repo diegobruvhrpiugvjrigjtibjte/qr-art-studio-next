@@ -1,7 +1,9 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "qr-art-studio-next",
-  "compatibility_date": "2026-11-01",
-  "pages_build_output_dir": "./public"
+  // Static site served as a Cloudflare Worker with static assets: no server code.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "qr-art-studio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
 }
-

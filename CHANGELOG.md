@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 — 2026-12-17
+
+- Vault QR: QR codes whose content (link, text, Wi-Fi network) opens only with a password.
+  Argon2id 64 MiB and AES-256-GCM in the browser, format `VQR1` shared with every Vault Semplice app;
+  `.vaultqr` file download and an opening page at `/open/`.
+- New look, shared with the Vault Semplice project sites: light, dark and automatic theme, English and
+  Italian, menu on phones.
+- The site moved to https://qr-art-studio.vaultsemplice.com/ and is served as a Cloudflare Worker with
+  static assets.
+- Export is drawn at the chosen resolution instead of being upscaled.
+- Tailwind and the build step removed: the files in `public/` are the site as published.
+- Tests for Vault QR (`npm test`), including the shared sample codes; static checks updated.
+- English README with an Italian translation; new screenshots.
+
 ## 1.1.0 — 2026-11-14
 
 - Interfaccia più essenziale e credibile.

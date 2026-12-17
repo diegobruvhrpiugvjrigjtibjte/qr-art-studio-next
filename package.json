@@ -1,16 +1,16 @@
 {
   "name": "qr-art-studio",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Generatore di QR code artistici, gratuito e privacy-first.",
+  "description": "Free artistic QR code generator that runs in the browser, with password-protected Vault QR codes.",
+  "license": "MIT",
   "scripts": {
-    "dev": "wrangler pages dev public",
-    "build": "tailwindcss -i src/input.css -o public/styles.css --minify",
+    "dev": "npx wrangler dev",
     "check": "node scripts/check.mjs",
-    "deploy": "wrangler pages deploy public --project-name qr-art-studio-next --branch main"
+    "test": "node --test \"tests/*.test.cjs\"",
+    "deploy": "npx wrangler deploy"
   },
-  "devDependencies": {
-    "tailwindcss": "^3.4.17",
-    "wrangler": "^4.110.0"
+  "engines": {
+    "node": ">=20"
   }
 }

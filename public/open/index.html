@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-en-doctitle="Open a Vault QR – QR Art Studio" data-it-doctitle="Apri un Vault QR – QR Art Studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open a Vault QR – QR Art Studio</title>
+<meta name="description" content="Open a password-protected QR code made with QR Art Studio. The content is decrypted on your device: neither the code nor the password reaches a server.">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://qr-art-studio.vaultsemplice.com/open/">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/vs-kit.css">
+<link rel="stylesheet" href="/qr.css">
+</head>
+<body>
+<header class="vs-top"><div class="vs-top__in">
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
+  <nav class="vs-nav" aria-label="QR Art Studio">
+    <a href="/#studio">Studio</a>
+    <a href="/#vault-qr-info">Vault QR</a>
+  </nav>
+  <div class="vs-top__actions">
+    <label class="vs-pref"><select data-vs-theme></select></label>
+    <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
+    <button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+
+<main class="vs-wrap vqr-open">
+  <div class="vqr-open__head">
+    <span class="vqr__icon vqr-open__icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+    <p class="vs-eyebrow">Vault QR</p>
+    <h1 class="vs-h2"><span class="en">Protected QR code</span><span class="it">QR code protetto</span></h1>
+    <p class="vs-sub"><span class="en">The content of this QR code is encrypted. Enter the password you received from whoever gave you the code. Decryption happens on this device: neither the code nor the password is sent to a server.</span><span class="it">Il contenuto di questo QR è cifrato. Inserisci la password che ti ha dato chi ti ha passato il codice. La decifratura avviene su questo dispositivo: né il codice né la password vengono inviati a un server.</span></p>
+  </div>
+
+  <form class="box vqr-open__form" id="open-form" autocomplete="off" novalidate>
+    <div id="code-group" class="hidden">
+      <label class="label-text" for="code-input"><span class="en">Code or link</span><span class="it">Codice o link</span></label>
+      <textarea id="code-input" class="field" rows="3" spellcheck="false" data-en-placeholder="Paste the Vault QR link or the code that starts with VQR1." data-it-placeholder="Incolla il link del Vault QR o il codice che inizia con VQR1."></textarea>
+      <label class="vqr-open__file"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span class="en">or open a .vaultqr file</span><span class="it">oppure apri un file .vaultqr</span><input type="file" id="code-file" accept=".vaultqr,text/plain"></label>
+    </div>
+    <p id="code-found" class="vqr-open__found hidden"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span class="en">Protected code found in the link.</span><span class="it">Codice protetto trovato nel link.</span></p>
+    <div>
+      <label class="label-text" for="pass-input">Password</label>
+      <input type="password" id="pass-input" class="field" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <button type="submit" class="btn btn--primary btn--lg" id="open-btn"><i class="fa-solid fa-unlock" aria-hidden="true"></i><span class="en">Open</span><span class="it">Apri</span></button>
+    <p id="open-status" class="vqr__status" aria-live="polite"></p>
+  </form>
+
+  <section class="box vqr-result hidden" id="result" aria-live="polite">
+    <div id="result-link" class="hidden">
+      <p class="label-text"><span class="en">Link</span><span class="it">Link</span></p>
+      <p class="vqr-result__host" id="link-host"></p>
+      <p class="vqr-result__url" id="link-url"></p>
+      <p class="vqr-result__warn" id="link-http"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span class="en">This link does not use HTTPS: the connection to the site is not encrypted.</span><span class="it">Questo link non usa HTTPS: la connessione al sito non è cifrata.</span></p>
+      <p class="vqr-result__note"><span class="en">Check that the domain is the one you expect before opening it. The password decides who can read the link; it does not tell whether the site is safe.</span><span class="it">Controlla che il dominio sia quello che ti aspetti prima di aprirlo. La password decide chi può leggere il link, non dice se il sito è sicuro.</span></p>
+      <div class="vqr-result__actions">
+        <a class="btn btn--primary" id="link-open" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i><span class="en">Open the link</span><span class="it">Apri il link</span></a>
+        <a class="btn" id="link-check" target="_blank" rel="noopener"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span class="en">Check the site first</span><span class="it">Controlla prima il sito</span></a>
+        <button type="button" class="btn" data-copy="url"><i class="fa-regular fa-copy" aria-hidden="true"></i><span class="en">Copy</span><span class="it">Copia</span></button>
+      </div>
+    </div>
+    <div id="result-wifi" class="hidden">
+      <p class="label-text"><span class="en">Wi-Fi network</span><span class="it">Rete Wi-Fi</span></p>
+      <dl class="vqr-result__dl">
+        <div><dt><span class="en">Network name</span><span class="it">Nome della rete</span></dt><dd id="wifi-ssid"></dd><dd><button type="button" class="btn btn--sm" data-copy="ssid"><span class="en">Copy</span><span class="it">Copia</span></button></dd></div>
+        <div><dt>Password</dt><dd id="wifi-pass"></dd><dd><button type="button" class="btn btn--sm" data-copy="wifipass"><span class="en">Copy</span><span class="it">Copia</span></button></dd></div>
+        <div><dt><span class="en">Security</span><span class="it">Sicurezza</span></dt><dd id="wifi-sec"></dd><dd></dd></div>
+      </dl>
+      <p class="vqr-result__note"><span class="en">Enter these details in your device's Wi-Fi settings.</span><span class="it">Inserisci questi dati nelle impostazioni Wi-Fi del dispositivo.</span></p>
+    </div>
+    <div id="result-text" class="hidden">
+      <p class="label-text"><span class="en">Content</span><span class="it">Contenuto</span></p>
+      <pre class="vqr-result__text" id="text-out"></pre>
+      <div class="vqr-result__actions"><button type="button" class="btn" data-copy="text"><i class="fa-regular fa-copy" aria-hidden="true"></i><span class="en">Copy</span><span class="it">Copia</span></button></div>
+    </div>
+    <p id="copy-status" class="vqr__status" aria-live="polite"></p>
+  </section>
+
+  <p class="vs-small vqr-open__more"><span class="en">Encryption: Argon2id (64 MiB) and AES-256-GCM, the same method used by <a href="https://vaultsemplice.com/">Vault Semplice</a> for password vaults. <a href="/#vault-qr-info">Create your own Vault QR</a>.</span><span class="it">Cifratura: Argon2id (64 MiB) e AES-256-GCM, lo stesso metodo che <a href="https://vaultsemplice.com/">Vault Semplice</a> usa per i vault con password. <a href="/#vault-qr-info">Crea il tuo Vault QR</a>.</span></p>
+</main>
+
+<footer class="vs-foot" data-vs-current="qr" data-vs-name="QR Art Studio" data-vs-license="MIT">
+  <div class="vs-foot__in">
+    <div class="vs-foot__brand"><a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="32" height="32"><span>QR Art Studio</span></a>
+      <p><span class="en">Artistic QR codes made entirely in the browser.</span><span class="it">QR code artistici creati interamente nel browser.</span></p></div>
+    <nav class="vs-foot__col" aria-label="QR Art Studio"><h2>QR Art Studio</h2>
+      <a href="/#studio"><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a>
+      <a href="/#vault-qr-info">Vault QR</a>
+      <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next">GitHub</a>
+    </nav>
+  </div>
+  <div class="vs-foot__rights"><p></p></div>
+</footer>
+<script src="/vs-kit.js"></script>
+<script src="/vendor/argon2.umd.min.js"></script>
+<script src="/vault-qr.js?v=1"></script>
+<script src="/open/open.js?v=1"></script>
+</body>
+</html>
