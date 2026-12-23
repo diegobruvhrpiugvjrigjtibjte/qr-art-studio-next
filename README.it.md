@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md)
 
-Generatore gratuito e open source di QR code personalizzati, che funziona tutto nel browser. Dalla
+Generatore gratuito di QR code personalizzati, con codice sorgente pubblico,, che funziona tutto nel browser. Dalla
 versione 2.0 crea anche i **Vault QR**: QR code il cui contenuto si apre solo con la password.
 
 **App:** https://qr-art-studio.vaultsemplice.com/
@@ -101,6 +101,10 @@ cifrato; la password non viene mai salvata.
 - [Changelog](CHANGELOG.md)
 - [Come contribuire](CONTRIBUTING.md)
 - [Sicurezza](SECURITY.md)
-- [Licenza MIT](LICENSE)
+- [Licenza](LICENSE), [permessi aggiuntivi](PERMISSIONS.md), [licenza commerciale](COMMERCIAL.md)
+
+## Licenza
+
+Copyright 2026 Diego Lacarbonara. Il codice è pubblico ma non è open source: è distribuito con la [licenza PolyForm Noncommercial 1.0.0](LICENSE), come Vault Semplice, con [permessi aggiuntivi](PERMISSIONS.md). Il sito qr-art-studio.vaultsemplice.com è gratis per tutti, anche per lavoro, e i QR code che crei sono tuoi. Chiunque può leggere e provare il codice. Mettere il codice in un prodotto o servizio che fa guadagnare richiede una [licenza commerciale](COMMERCIAL.md). La versione 2.0.0 e le precedenti sono state rilasciate con la licenza MIT e la mantengono. Inviando un contributo accetti che Diego Lacarbonara possa distribuirlo con la licenza di questo repository e con licenze commerciali.
 
 Fa parte dei [progetti di Vault Semplice](https://vaultsemplice.com/progetti).

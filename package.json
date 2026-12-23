@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "description": "Free artistic QR code generator that runs in the browser, with password-protected Vault QR codes.",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "npx wrangler dev",
     "check": "node scripts/check.mjs",

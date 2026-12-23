@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- License: from the MIT License to the PolyForm Noncommercial License 1.0.0 with additional permissions
+  (PERMISSIONS.md) and a commercial license (COMMERCIAL.md). The site stays free for everyone, also for work.
+  Version 2.0.0 and earlier keep the MIT License.
+
 ## 2.0.0 — 2026-12-17
 
 - Vault QR: QR codes whose content (link, text, Wi-Fi network) opens only with a password.

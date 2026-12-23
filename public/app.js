@@ -69,6 +69,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(location.search);
     if (params.has('studio')) document.getElementById('studio').scrollIntoView();
     if (params.has('demo')) { state.data = 'https://qr-art-studio.vaultsemplice.com/'; renderCanvas(); }
+    // #text=... (from the Vault Semplice Chrome extension): the text stays in the browser, never sent to the server
+    const fromHash = new URLSearchParams(location.hash.slice(1)).get('text');
+    if (fromHash) {
+        const text = fromHash.slice(0, 2000);
+        const isUrl = /^https?:\/\/\S+$/i.test(text.trim());
+        switchTab(isUrl ? 'url' : 'text');
+        document.getElementById(isUrl ? 'url-input' : 'text-input').value = isUrl ? text.trim() : text;
+        updateQRData();
+        history.replaceState(null, '', location.pathname + location.search);
+        document.getElementById('studio').scrollIntoView();
+    }
     document.addEventListener('vs:lang', () => { renderTabs(); renderHistory(); });
     // the canvas draws with Font Awesome glyphs: redraw once the font is ready
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderCanvas(); drawHero(); });
