@@ -1,336 +1,100 @@
 <!doctype html>
-<html lang="en" data-lang="en" data-en-doctitle="QR Art Studio – free artistic QR code generator" data-it-doctitle="QR Art Studio – generatore gratuito di QR code artistici">
+<html lang="en" data-lang="en" data-en-doctitle="QR Art Studio – free QR code creator" data-it-doctitle="QR Art Studio – crea QR code gratis">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR Art Studio – free artistic QR code generator</title>
-<meta name="description" content="Create artistic, custom QR codes right in the browser: links, Wi-Fi, social, WhatsApp, vCard, events. No account, nothing sent to a server, export up to 4096 px.">
+<title>QR Art Studio – free QR code creator</title>
+<meta name="description" content="Free QR code creator that runs in the browser: 15 kinds of content, templates, logos, frames, pictures inside the code, readability check, PNG, SVG, PDF and password protection.">
 <link rel="canonical" href="https://qr-art-studio.vaultsemplice.com/">
-<meta property="og:title" content="QR Art Studio">
-<meta property="og:description" content="Free artistic QR code generator that runs entirely in the browser.">
+<meta property="og:title" content="QR Art Studio – free QR code creator">
+<meta property="og:description" content="Free QR code creator that runs in the browser: 15 kinds of content, templates, logos, frames, pictures inside the code, readability check, PNG, SVG, PDF and password protection.">
 <meta property="og:url" content="https://qr-art-studio.vaultsemplice.com/">
 <meta property="og:image" content="https://qr-art-studio.vaultsemplice.com/og.png">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>(function(){var h=location.hash,s=location.search;if(/^#text=/.test(h)||h==='#studio'||/[?&](studio|demo)/.test(s))location.replace('/create/'+(h==='#studio'?'':h));else if(h==='#vault-qr-info')location.replace('/protect/')})()</script>
 <script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<link rel="stylesheet" href="vs-kit.css">
-<link rel="stylesheet" href="qr.css">
+<link rel="stylesheet" href="/vs-kit.css">
+<link rel="stylesheet" href="/qr.css?v=3">
 </head>
 <body>
 <header class="vs-top"><div class="vs-top__in">
-  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
-  <nav class="vs-nav" aria-label="QR Art Studio">
-    <a href="#studio">Studio</a>
-    <a href="#how"><span class="en">How it works</span><span class="it">Come funziona</span></a>
-    <a href="#features"><span class="en">Features</span><span class="it">Funzioni</span></a>
-    <a href="#vault-qr-info">Vault QR</a>
-    <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next">GitHub</a>
-  </nav>
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
+  <nav class="vs-nav" aria-label="QR Art Studio"><a href="#examples"><span class="en">Examples</span><span class="it">Esempi</span></a><a href="#can"><span class="en">What it does</span><span class="it">Cosa fa</span></a><a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a><a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a></nav>
   <div class="vs-top__actions">
     <label class="vs-pref"><select data-vs-theme></select></label>
     <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
-    <a class="btn btn--outline vs-top__cta" href="#studio"><i class="fa-solid fa-qrcode" aria-hidden="true"></i><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a>
-    <button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="btn btn--primary vs-top__cta" href="/create/"><i data-ic="qrcode"></i><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a><button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></header>
-
 <main>
-<section class="vs-wrap vs-hero">
+<section class="vs-wrap vs-hero home">
   <div>
-    <p class="vs-eyebrow"><span class="en">Free · no account</span><span class="it">Gratis · nessun account</span></p>
-    <h1 class="vs-h1"><span class="en">Free artistic QR code generator.</span><span class="it">Generatore gratuito di QR code artistici.</span></h1>
-    <p class="vs-lead"><span class="en">Create custom, scannable, high-resolution QR codes directly in your browser. Links, Wi-Fi, social networks, WhatsApp, contacts and events, with no login and nothing saved on a server.</span><span class="it">Crea QR code personalizzati, scansionabili e ad alta risoluzione direttamente nel browser. Link, Wi-Fi, social, WhatsApp, contatti ed eventi, senza login e senza salvare nulla su un server.</span></p>
-    <div class="vs-cta">
-      <a class="btn btn--primary btn--lg" href="#studio"><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></a>
-      <a class="btn btn--lg" href="#how"><span class="en">How it works</span><span class="it">Come funziona</span></a>
-    </div>
-    <p class="vs-small"><span class="en">Version 2.0.0 · PNG and WebP up to 4096 px · Vault QR · <a href="https://vaultsemplice.com/license">PolyForm Noncommercial</a></span><span class="it">Versione 2.0.0 · PNG e WebP fino a 4096 px · Vault QR · <a href="https://vaultsemplice.com/license">PolyForm Noncommercial</a></span></p>
+    <p class="vs-eyebrow"><span class="en">Free, no account</span><span class="it">Gratis, senza account</span></p>
+    <h1 class="vs-h1"><span class="en">QR codes that look like yours.</span><span class="it">QR code che sembrano tuoi.</span></h1>
+    <p class="vs-lead"><span class="en">Choose what goes inside, give it your colours, your logo and a frame, and check that it really reads before you print it. Everything happens on your device.</span><span class="it">Scegli cosa metterci dentro, dagli i tuoi colori, il tuo logo e una cornice, e controlla che si legga davvero prima di stamparlo. Succede tutto sul tuo dispositivo.</span></p>
+    <div class="vs-cta"><a class="btn btn--primary btn--lg" href="/create/"><i data-ic="qrcode"></i><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></a><a class="btn btn--lg" href="/protect/"><i data-ic="lock"></i><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a></div>
   </div>
-  <div class="vs-hero__visual">
-    <div class="vs-panel qr-hero-card">
-      <canvas id="hero-canvas" width="1000" height="1000" role="img" data-en-aria-label="Sample QR code made with QR Art Studio" data-it-aria-label="Esempio di QR code creato con QR Art Studio"></canvas>
-      <div class="proofs">
-        <div><i class="fa-solid fa-layer-group"></i><span><span class="en">10 content types</span><span class="it">10 tipi di contenuto</span></span></div>
-        <div><i class="fa-solid fa-file-export"></i><span><span class="en">PNG and WebP</span><span class="it">PNG e WebP</span></span></div>
-        <div><i class="fa-solid fa-clock-rotate-left"></i><span><span class="en">Local history</span><span class="it">Cronologia locale</span></span></div>
-        <div><i class="fa-solid fa-shield-halved"></i><span><span class="en">Data in the browser</span><span class="it">Dati nel browser</span></span></div>
-      </div>
-    </div>
-  </div>
+  <div class="show" id="show" aria-hidden="true"></div>
 </section>
 
-<div class="vs-strip"><div class="vs-strip__in">
-  <div class="vs-strip__item"><span class="vs-strip__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></span><div><b><span class="en">100% in your browser</span><span class="it">100% nel browser</span></b><span class="en">Nothing is uploaded</span><span class="it">Non viene caricato nulla</span></div></div>
-  <div class="vs-strip__item"><span class="vs-strip__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m3 3 18 18"/></svg></span><div><b><span class="en">No account</span><span class="it">Nessun account</span></b><span class="en">No login, no tracking</span><span class="it">Niente login né tracciamento</span></div></div>
-  <div class="vs-strip__item"><span class="vs-strip__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span><div><b><span class="en">Up to 4096 px</span><span class="it">Fino a 4096 px</span></b><span class="en">Print-ready export</span><span class="it">Pronto per la stampa</span></div></div>
-  <div class="vs-strip__item"><span class="vs-strip__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><div><b><span class="en">Public code</span><span class="it">Codice pubblico</span></b><span class="en">Readable on GitHub</span><span class="it">Leggibile su GitHub</span></div></div>
-</div></div>
-
-<section class="vs-sec vs-sec--alt" id="studio"><div class="vs-wrap">
-  <div class="vs-sec__head">
-    <p class="vs-eyebrow">Studio</p>
-    <h2 class="vs-h2"><span class="en">Make your QR code.</span><span class="it">Crea il tuo QR code.</span></h2>
-    <p class="vs-sub"><span class="en">Pick the content, style it and download it. Everything stays on this device.</span><span class="it">Scegli il contenuto, dagli uno stile e scaricalo. Tutto resta su questo dispositivo.</span></p>
-  </div>
-
-  <div class="studio">
-    <div>
-      <!-- 1. content -->
-      <div class="box">
-        <h3 class="box__title"><span class="box__num">1</span><span class="en">What do you want to create?</span><span class="it">Cosa vuoi creare?</span></h3>
-        <div class="type-grid" id="tabs-container"></div>
-        <div class="form-area">
-          <div id="form-url" class="form-section">
-            <div><label class="label-text" for="url-input"><span class="en">Web address</span><span class="it">Indirizzo web</span></label>
-            <input type="url" id="url-input" class="field" placeholder="https://www.example.com" data-en-placeholder="https://www.example.com" data-it-placeholder="https://www.esempio.com" oninput="updateQRData()"></div>
-          </div>
-          <div id="form-wifi" class="form-section hidden">
-            <div class="row2">
-              <div><label class="label-text" for="wifi-ssid"><span class="en">Network name (SSID)</span><span class="it">Nome rete (SSID)</span></label><input type="text" id="wifi-ssid" class="field" placeholder="Wi-Fi" oninput="updateQRData()"></div>
-              <div><label class="label-text" for="wifi-pass">Password</label><input type="text" id="wifi-pass" class="field" placeholder="Password" oninput="updateQRData()"></div>
-            </div>
-            <div><label class="label-text" for="wifi-type"><span class="en">Security</span><span class="it">Sicurezza</span></label>
-            <select id="wifi-type" class="field-select" onchange="updateQRData()">
-              <option value="WPA" data-en-text="WPA/WPA2 (standard)" data-it-text="WPA/WPA2 (standard)">WPA/WPA2 (standard)</option>
-              <option value="WEP" data-en-text="WEP (old)" data-it-text="WEP (vecchia)">WEP (old)</option>
-              <option value="nopass" data-en-text="None (open)" data-it-text="Nessuna (aperta)">None (open)</option>
-            </select></div>
-          </div>
-          <div id="form-social" class="form-section hidden">
-            <label class="label-text" for="social-input"><span class="en">Social profile</span><span class="it">Profilo social</span></label>
-            <div class="row-phone">
-              <select id="social-select" class="field-select" onchange="updateQRData()"><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="tiktok">TikTok</option><option value="twitter">X (Twitter)</option><option value="youtube">YouTube</option></select>
-              <input type="text" id="social-input" class="field" placeholder="username" data-en-placeholder="username" data-it-placeholder="nome utente" oninput="updateQRData()">
-            </div>
-          </div>
-          <div id="form-whatsapp" class="form-section hidden">
-            <div><label class="label-text" for="wa-phone"><span class="en">WhatsApp number</span><span class="it">Numero WhatsApp</span></label>
-            <div class="row-phone"><select id="wa-prefix" class="field-select" onchange="updateQRData()"></select><input type="tel" id="wa-phone" class="field" placeholder="333 1234567" oninput="updateQRData()"></div></div>
-            <div><label class="label-text" for="wa-msg"><span class="en">Message (optional)</span><span class="it">Messaggio (facoltativo)</span></label>
-            <textarea id="wa-msg" rows="2" class="field" placeholder="Hi! I'd like some information..." data-en-placeholder="Hi! I'd like some information..." data-it-placeholder="Ciao! Vorrei qualche informazione..." oninput="updateQRData()"></textarea></div>
-          </div>
-          <div id="form-text" class="form-section hidden">
-            <div><label class="label-text" for="text-input"><span class="en">Text content</span><span class="it">Contenuto testuale</span></label>
-            <textarea id="text-input" rows="5" class="field" placeholder="Type your text..." data-en-placeholder="Type your text..." data-it-placeholder="Scrivi il tuo testo..." oninput="updateQRData()"></textarea></div>
-          </div>
-          <div id="form-file" class="form-section hidden"><div><label class="label-text" for="file-input"><span class="en">File link (Drive, Dropbox)</span><span class="it">Link del file (Drive, Dropbox)</span></label><input type="url" id="file-input" class="field" placeholder="https://..." oninput="updateQRData()"></div></div>
-          <div id="form-media" class="form-section hidden"><div><label class="label-text" for="media-input"><span class="en">Media link</span><span class="it">Link multimediale</span></label><input type="url" id="media-input" class="field" placeholder="https://..." oninput="updateQRData()"></div></div>
-          <div id="form-email" class="form-section hidden">
-            <div><label class="label-text" for="email-addr"><span class="en">Recipient</span><span class="it">Destinatario</span></label><input type="email" id="email-addr" class="field" placeholder="email@example.com" data-en-placeholder="email@example.com" data-it-placeholder="email@esempio.com" oninput="updateQRData()"></div>
-            <div><label class="label-text" for="email-subj"><span class="en">Subject</span><span class="it">Oggetto</span></label><input type="text" id="email-subj" class="field" oninput="updateQRData()"></div>
-            <div><label class="label-text" for="email-body"><span class="en">Message</span><span class="it">Messaggio</span></label><textarea id="email-body" class="field" rows="3" oninput="updateQRData()"></textarea></div>
-          </div>
-          <div id="form-event" class="form-section hidden">
-            <div><label class="label-text" for="event-title"><span class="en">Event title</span><span class="it">Titolo evento</span></label><input type="text" id="event-title" class="field" oninput="updateQRData()"></div>
-            <div class="row2">
-              <div><label class="label-text" for="event-start"><span class="en">Start</span><span class="it">Inizio</span></label><input type="datetime-local" id="event-start" class="field" oninput="updateQRData()"></div>
-              <div><label class="label-text" for="event-end"><span class="en">End</span><span class="it">Fine</span></label><input type="datetime-local" id="event-end" class="field" oninput="updateQRData()"></div>
-            </div>
-          </div>
-          <div id="form-vcard" class="form-section hidden">
-            <div class="row2">
-              <div><label class="label-text" for="vcard-name"><span class="en">First name</span><span class="it">Nome</span></label><input type="text" id="vcard-name" class="field" oninput="updateQRData()"></div>
-              <div><label class="label-text" for="vcard-surname"><span class="en">Last name</span><span class="it">Cognome</span></label><input type="text" id="vcard-surname" class="field" oninput="updateQRData()"></div>
-            </div>
-            <div><label class="label-text" for="vcard-phone"><span class="en">Phone</span><span class="it">Telefono</span></label><input type="tel" id="vcard-phone" class="field" oninput="updateQRData()"></div>
-          </div>
-        </div>
-
-        <!-- Vault QR: the content is encrypted inside the QR -->
-        <div class="vqr" id="vault-qr">
-          <label class="vqr__toggle">
-            <input type="checkbox" id="vqr-on" onchange="toggleVaultQR()">
-            <span class="vqr__icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
-            <span><b>Vault QR</b><span class="vqr__sub"><span class="en">Protect the content with a password</span><span class="it">Proteggi il contenuto con una password</span></span></span>
-          </label>
-          <div id="vqr-fields" class="vqr__fields hidden">
-            <p class="vqr__note"><span class="en">The QR code holds only encrypted data. Whoever scans it lands on a Vault Semplice page that asks for the password and decrypts the content on their own phone. An ordinary QR reader sees only an unreadable link.</span><span class="it">Il QR contiene solo dati cifrati. Chi lo inquadra arriva su una pagina di Vault Semplice che chiede la password e decifra il contenuto sul suo telefono. Un normale lettore di QR vede solo un link illeggibile.</span></p>
-            <div class="row2">
-              <div><label class="label-text" for="vqr-pass">Password</label><input type="password" id="vqr-pass" class="field" autocomplete="new-password" oninput="vaultQRPasswordChanged()"></div>
-              <div><label class="label-text" for="vqr-pass2"><span class="en">Repeat password</span><span class="it">Ripeti la password</span></label><input type="password" id="vqr-pass2" class="field" autocomplete="new-password" oninput="vaultQRPasswordChanged()"></div>
-            </div>
-            <p class="vqr__warn"><span class="en">Anyone who has the QR code can try passwords on their own computer for as long as they like. Use at least 10 characters, better a phrase of four or more words, and send it separately from the QR. It cannot be recovered.</span><span class="it">Chi ha il QR può provare password sul proprio computer per tutto il tempo che vuole. Usa almeno 10 caratteri, meglio una frase di quattro o più parole, e mandala separata dal QR. Non si può recuperare.</span></p>
-            <div class="vqr__actions">
-              <button type="button" class="btn btn--primary" id="vqr-make" onclick="makeVaultQR()"><i class="fa-solid fa-lock" aria-hidden="true"></i><span class="en">Create the protected QR</span><span class="it">Crea il QR protetto</span></button>
-              <button type="button" class="btn hidden" id="vqr-file" onclick="downloadVaultQRFile()"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span class="en">Download .vaultqr</span><span class="it">Scarica .vaultqr</span></button>
-            </div>
-            <p id="vqr-status" class="vqr__status" aria-live="polite"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. design -->
-      <div class="box">
-        <h3 class="box__title"><span class="box__num">2</span><span class="en">Style and graphics</span><span class="it">Stile e grafica</span></h3>
-        <div class="presets">
-          <button type="button" class="preset" onclick="applyPreset('classic')"><span class="sw" style="background:#0f172a"></span>Classic</button>
-          <button type="button" class="preset" onclick="applyPreset('insta')"><span class="sw" style="background:linear-gradient(135deg,#fbbf24,#db2777)"><i class="fa-brands fa-instagram"></i></span>Social</button>
-          <button type="button" class="preset" onclick="applyPreset('whatsapp')"><span class="sw" style="background:#16a34a"><i class="fa-brands fa-whatsapp"></i></span>Chat</button>
-          <button type="button" class="preset" onclick="applyPreset('love')"><span class="sw" style="background:#e11d48"><i class="fa-solid fa-heart"></i></span>Love</button>
-          <button type="button" class="preset" onclick="applyPreset('dark')"><span class="sw" style="background:#0f172a;color:#facc15"><i class="fa-solid fa-moon"></i></span>Dark</button>
-        </div>
-        <div class="design-tabs" role="tablist">
-          <button type="button" class="design-tab active" data-tab="modules" onclick="toggleDesignTab('modules')"><span class="en">Shapes</span><span class="it">Forme</span></button>
-          <button type="button" class="design-tab" data-tab="colors" onclick="toggleDesignTab('colors')"><span class="en">Colours</span><span class="it">Colori</span></button>
-          <button type="button" class="design-tab" data-tab="eyes" onclick="toggleDesignTab('eyes')"><span class="en">Corners</span><span class="it">Angoli</span></button>
-          <button type="button" class="design-tab" data-tab="frame" onclick="toggleDesignTab('frame')"><span class="en">Frame</span><span class="it">Cornice</span></button>
-          <button type="button" class="design-tab" data-tab="logo" onclick="toggleDesignTab('logo')">Logo</button>
-        </div>
-        <div id="design-modules" class="design-panel">
-          <span class="label-text"><span class="en">Module style</span><span class="it">Stile dei puntini</span></span>
-          <div class="opt-grid" data-group="module">
-            <button type="button" class="opt" data-v="square" onclick="setModuleStyle('square')" aria-label="square"><span class="m"></span></button>
-            <button type="button" class="opt active" data-v="rounded" onclick="setModuleStyle('rounded')" aria-label="rounded"><span class="m" style="border-radius:6px"></span></button>
-            <button type="button" class="opt" data-v="dots" onclick="setModuleStyle('dots')" aria-label="dots"><span class="m" style="border-radius:50%"></span></button>
-            <button type="button" class="opt" data-v="diamond" onclick="setModuleStyle('diamond')" aria-label="diamond"><span class="m" style="transform:rotate(45deg) scale(.8)"></span></button>
-            <button type="button" class="opt" data-v="star" onclick="setModuleStyle('star')" aria-label="star"><i class="fa-solid fa-star"></i></button>
-          </div>
-        </div>
-        <div id="design-colors" class="design-panel hidden">
-          <div><label class="label-text" for="color-mode"><span class="en">Mode</span><span class="it">Modalità</span></label>
-          <select id="color-mode" class="field-select" onchange="updateDesign()">
-            <option value="solid" data-en-text="Solid colour" data-it-text="Tinta unita">Solid colour</option>
-            <option value="gradient-linear" data-en-text="Linear gradient" data-it-text="Sfumatura lineare">Linear gradient</option>
-            <option value="gradient-radial" data-en-text="Radial gradient" data-it-text="Sfumatura radiale">Radial gradient</option>
-          </select></div>
-          <div><span class="label-text"><span class="en">Colours</span><span class="it">Colori</span></span>
-          <div class="row2"><input type="color" id="col-1" value="#2563eb" onchange="updateDesign()" aria-label="Colour 1"><div id="col-2-container"><input type="color" id="col-2" value="#a855f7" onchange="updateDesign()" aria-label="Colour 2"></div></div></div>
-          <div><span class="label-text"><span class="en">Background</span><span class="it">Sfondo</span></span>
-          <div class="row-phone"><input type="color" id="col-bg" value="#ffffff" onchange="updateDesign()" aria-label="Background"><input type="file" id="bg-img-input" class="field" accept="image/*" onchange="handleBgImage(this)"></div></div>
-          <button type="button" id="clear-bg-btn" class="link-danger hidden" onclick="clearBgImage()"><i class="fa-solid fa-trash"></i> <span class="en">Remove image</span><span class="it">Rimuovi immagine</span></button>
-        </div>
-        <div id="design-eyes" class="design-panel hidden">
-          <span class="label-text"><span class="en">Corner shape</span><span class="it">Forma degli angoli</span></span>
-          <div class="opt-grid four" data-group="eye">
-            <button type="button" class="opt" data-v="square" onclick="setEyeStyle('square')" aria-label="square"><span class="e"></span></button>
-            <button type="button" class="opt" data-v="circle" onclick="setEyeStyle('circle')" aria-label="circle"><span class="e" style="border-radius:50%"></span></button>
-            <button type="button" class="opt active" data-v="rounded" onclick="setEyeStyle('rounded')" aria-label="rounded"><span class="e" style="border-radius:9px"></span></button>
-            <button type="button" class="opt" data-v="leaf" onclick="setEyeStyle('leaf')" aria-label="leaf"><span class="e" style="border-radius:0 14px 0 14px"></span></button>
-          </div>
-          <label class="check-row"><input type="checkbox" id="eye-color-custom" onchange="updateDesign()"> <span class="en">Custom corner colour</span><span class="it">Colore degli angoli personalizzato</span><input type="color" id="eye-color" value="#000000" onchange="updateDesign()" disabled aria-label="Corner colour"></label>
-        </div>
-        <div id="design-frame" class="design-panel hidden">
-          <span class="label-text"><span class="en">Frame type</span><span class="it">Tipo di cornice</span></span>
-          <div class="seg" data-group="frame">
-            <button type="button" class="btn btn--sm active" data-v="none" onclick="setFrame('none')"><span class="en">None</span><span class="it">Nessuna</span></button>
-            <button type="button" class="btn btn--sm" data-v="simple" onclick="setFrame('simple')">Box</button>
-            <button type="button" class="btn btn--sm" data-v="bottom" onclick="setFrame('bottom')"><span class="en">Text</span><span class="it">Testo</span></button>
-            <button type="button" class="btn btn--sm" data-v="bubble" onclick="setFrame('bubble')"><span class="en">Bubble</span><span class="it">Fumetto</span></button>
-          </div>
-          <div id="frame-text-group" class="hidden">
-            <span class="label-text"><span class="en">Text and colour</span><span class="it">Testo e colore</span></span>
-            <div class="row-phone" style="grid-template-columns:1fr 70px"><input type="text" id="frame-text" class="field" value="SCAN ME" oninput="updateDesign()" aria-label="Frame text"><input type="color" id="frame-color" value="#000000" onchange="updateDesign()" aria-label="Frame colour"></div>
-          </div>
-        </div>
-        <div id="design-logo" class="design-panel hidden">
-          <span class="label-text"><span class="en">Built-in icon</span><span class="it">Icona predefinita</span></span>
-          <div class="logo-row">
-            <button type="button" class="logo-opt" onclick="setLogo('none')" style="color:#8a94a6" aria-label="none"><i class="fa-solid fa-ban"></i></button>
-            <button type="button" class="logo-opt" onclick="setLogo('instagram')" style="color:#db2777" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></button>
-            <button type="button" class="logo-opt" onclick="setLogo('whatsapp')" style="color:#16a34a" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>
-            <button type="button" class="logo-opt" onclick="setLogo('facebook')" style="color:#1877f2" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></button>
-            <button type="button" class="logo-opt" onclick="setLogo('heart')" style="color:#ef4444" aria-label="heart"><i class="fa-solid fa-heart"></i></button>
-          </div>
-          <div><label class="label-text" for="logo-input"><span class="en">Upload your logo</span><span class="it">Carica il tuo logo</span></label><input type="file" id="logo-input" class="field" accept="image/*" onchange="handleCustomLogo(this)"></div>
-        </div>
-      </div>
-
-      <!-- history -->
-      <div class="box">
-        <div class="history-head">
-          <div><h2><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent)"></i> <span class="en">Local history</span><span class="it">Cronologia locale</span></h2>
-          <p><span class="en">The last QR codes made on this device.</span><span class="it">Gli ultimi QR creati su questo dispositivo.</span></p></div>
-          <button type="button" class="btn btn--sm" onclick="clearHistory()"><span class="en">Clear</span><span class="it">Svuota</span></button>
-        </div>
-        <div id="history-list" class="history-list"></div>
-      </div>
-    </div>
-
-    <!-- preview -->
-    <div class="box preview">
-      <h2><span class="en">Preview</span><span class="it">Anteprima</span></h2>
-      <p class="vs-muted"><span class="en">Live rendering</span><span class="it">Aggiornata mentre scrivi</span></p>
-      <div id="canvas-wrapper">
-        <div id="placeholder"><i class="fa-solid fa-qrcode"></i><span id="placeholder-plain"><span class="en">Enter some content to see your QR code</span><span class="it">Inserisci un contenuto per vedere il QR</span></span><span id="placeholder-vqr" class="hidden"><span class="en">Choose a password and press "Create the protected QR"</span><span class="it">Scegli una password e premi "Crea il QR protetto"</span></span></div>
-        <canvas id="qr-canvas" width="1000" height="1000" class="hidden"></canvas>
-      </div>
-      <div class="export-row">
-        <label><span class="label-text"><span class="en">Format</span><span class="it">Formato</span></span><select id="export-format" class="field-select"><option value="png">PNG</option><option value="webp">WebP</option></select></label>
-        <label><span class="label-text"><span class="en">Resolution</span><span class="it">Risoluzione</span></span><select id="export-size" class="field-select"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option><option value="4096">4096 px</option></select></label>
-      </div>
-      <button type="button" id="download-btn" class="btn btn--primary btn--lg" onclick="downloadCanvas()" disabled><i class="fa-solid fa-download"></i><span class="en">Download</span><span class="it">Scarica</span></button>
-      <div class="actions2">
-        <button type="button" class="btn" onclick="copyQRContent()"><i class="fa-regular fa-copy"></i><span class="en">Copy content</span><span class="it">Copia contenuto</span></button>
-        <button type="button" class="btn" onclick="saveCurrentToHistory()"><i class="fa-regular fa-bookmark"></i><span class="en">Save</span><span class="it">Salva</span></button>
-      </div>
-      <button type="button" class="btn btn--ghost btn--sm" style="margin-top:10px" onclick="resetEditor()"><i class="fa-solid fa-rotate-left"></i><span class="en">New QR code</span><span class="it">Nuovo QR</span></button>
-      <p id="action-status" aria-live="polite"></p>
-      <div class="tiny"><span><i class="fa-solid fa-file-image"></i><span class="en">up to 4096 px</span><span class="it">fino a 4096 px</span></span><span><i class="fa-solid fa-lock"></i><span class="en">processed locally</span><span class="it">elaborazione locale</span></span></div>
-    </div>
+<section class="vs-sec vs-sec--alt" id="start"><div class="vs-wrap">
+  <h2 class="vs-h2"><span class="en">Three places, one for each job.</span><span class="it">Tre posti, uno per ogni cosa.</span></h2>
+  <div class="doors">
+    <a href="/create/" class="door door--main"><span class="door__ic"><i data-ic="palette"></i></span><h3><span class="en">Create</span><span class="it">Crea</span></h3><p><span class="en">The studio: content, style, logo, frame and download, with the code always in view.</span><span class="it">Lo studio: contenuto, stile, logo, cornice e download, con il codice sempre in vista.</span></p><b><span class="en">Open the studio</span><span class="it">Apri lo studio</span><i data-ic="arrow-right"></i></b></a>
+    <a href="/protect/" class="door"><span class="door__ic"><i data-ic="lock"></i></span><h3><span class="en">Protect</span><span class="it">Proteggi</span></h3><p><span class="en">Encrypt a link, a note or a Wi-Fi network: the code opens only with your password.</span><span class="it">Cifra un link, una nota o una rete Wi-Fi: il codice si apre solo con la tua password.</span></p><b><span class="en">Create a Vault QR</span><span class="it">Crea un Vault QR</span><i data-ic="arrow-right"></i></b></a>
+    <a href="/open/" class="door"><span class="door__ic"><i data-ic="unlock"></i></span><h3><span class="en">Open</span><span class="it">Apri</span></h3><p><span class="en">You received a protected code? Paste it here and enter the password.</span><span class="it">Hai ricevuto un codice protetto? Incollalo qui e scrivi la password.</span></p><b><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span><i data-ic="arrow-right"></i></b></a>
   </div>
 </div></section>
 
-<section class="vs-sec" id="how"><div class="vs-wrap">
-  <div class="vs-sec__head">
-    <p class="vs-eyebrow"><span class="en">How it works</span><span class="it">Come funziona</span></p>
-    <h2 class="vs-h2"><span class="en">From content to print in three steps.</span><span class="it">Dal contenuto alla stampa in tre passi.</span></h2>
-  </div>
-  <div class="vs-steps">
-    <div class="vs-step"><h3><span class="en">Enter the content</span><span class="it">Inserisci il contenuto</span></h3><p><span class="en">A link, a Wi-Fi network, a profile, a contact or an event. The QR code updates as you type.</span><span class="it">Un link, una rete Wi-Fi, un profilo, un contatto o un evento. Il QR si aggiorna mentre scrivi.</span></p></div>
-    <div class="vs-step"><h3><span class="en">Customise the style</span><span class="it">Personalizza lo stile</span></h3><p><span class="en">Modules, corners, colours, gradients, a frame with text, a logo or a background image.</span><span class="it">Puntini, angoli, colori, sfumature, una cornice con testo, un logo o un'immagine di sfondo.</span></p></div>
-    <div class="vs-step"><h3><span class="en">Download in HD</span><span class="it">Scarica in HD</span></h3><p><span class="en">PNG or WebP at 512, 1024, 2048 or 4096 pixels. The file is created on your device.</span><span class="it">PNG o WebP a 512, 1024, 2048 o 4096 pixel. Il file viene creato sul tuo dispositivo.</span></p></div>
+<section class="vs-sec" id="examples"><div class="vs-wrap">
+  <div class="vs-sec__head"><h2 class="vs-h2"><span class="en">Start from an example.</span><span class="it">Parti da un esempio.</span></h2><p class="vs-sub"><span class="en">They are real codes: point your phone at them. Click one to open it in the studio.</span><span class="it">Sono codici veri: inquadrali col telefono. Clicca su uno per aprirlo nello studio.</span></p></div>
+  <div class="gallery" id="gallery"></div>
+</div></section>
+
+<section class="vs-sec vs-sec--alt" id="can"><div class="vs-wrap">
+  <div class="vs-sec__head"><h2 class="vs-h2"><span class="en">What it does.</span><span class="it">Cosa fa.</span></h2></div>
+  <div class="cans">
+    <div class="can"><span class="can__ic"><i data-ic="table-cells"></i></span><div><h3><span class="en">15 kinds of content</span><span class="it">15 tipi di contenuto</span></h3><p><span class="en">Links, Wi-Fi, contacts, WhatsApp, events, places, bank transfers, reviews and more.</span><span class="it">Link, Wi-Fi, contatti, WhatsApp, eventi, luoghi, bonifici, recensioni e altro.</span></p></div></div>
+    <div class="can"><span class="can__ic"><i data-ic="shapes"></i></span><div><h3><span class="en">Shapes and corners</span><span class="it">Forme e angoli</span></h3><p><span class="en">18 dot shapes, 10 corners and 12 centres to combine, square or round outline.</span><span class="it">18 forme per i puntini, 10 angoli e 12 centri da combinare, sagoma quadrata o rotonda.</span></p></div></div>
+    <div class="can"><span class="can__ic"><i data-ic="image"></i></span><div><h3><span class="en">A picture inside</span><span class="it">Un'immagine dentro</span></h3><p><span class="en">Your photo stays visible between the dots and the code still works.</span><span class="it">La tua foto resta visibile fra i puntini e il codice funziona ancora.</span></p></div></div>
+    <div class="can"><span class="can__ic"><i data-ic="circle-check"></i></span><div><h3><span class="en">Readability check</span><span class="it">Controllo di lettura</span></h3><p><span class="en">The finished code is read back small, blurred, tilted and in poor light. If it struggles, one button improves it.</span><span class="it">Il codice finito viene riletto piccolo, sfocato, inclinato e con poca luce. Se fatica, un pulsante lo migliora.</span></p></div></div>
+    <div class="can"><span class="can__ic"><i data-ic="layer-group"></i></span><div><h3><span class="en">Whole series</span><span class="it">Serie intere</span></h3><p><span class="en">Up to 300 codes from a list or numbered, as a ZIP or A4 sheets ready to print.</span><span class="it">Fino a 300 codici da un elenco o numerati, in uno ZIP o in fogli A4 pronti da stampare.</span></p></div></div>
+    <div class="can"><span class="can__ic"><i data-ic="print"></i></span><div><h3><span class="en">Made for print</span><span class="it">Pronti per la stampa</span></h3><p><span class="en">SVG for graphics software, PDF in centimetres, PNG up to 4096 pixels.</span><span class="it">SVG per i programmi di grafica, PDF in centimetri, PNG fino a 4096 pixel.</span></p></div></div>
   </div>
 </div></section>
 
-<section class="vs-sec" id="vault-qr-info"><div class="vs-wrap vqr-info">
-  <div>
-    <p class="vs-eyebrow"><span class="en">New · Vault QR</span><span class="it">Novità · Vault QR</span></p>
-    <h2 class="vs-h2"><span class="en">A QR code that opens only with the password.</span><span class="it">Un QR code che si apre solo con la password.</span></h2>
-    <p class="vs-sub"><span class="en">A link, a note or a Wi-Fi network you want to share with some people only. The content is encrypted on your device with the same method as Vault Semplice (Argon2id and AES-256-GCM) and stored inside an ordinary QR code that any phone camera can scan.</span><span class="it">Un link, una nota o una rete Wi-Fi da condividere solo con alcune persone. Il contenuto viene cifrato sul tuo dispositivo con lo stesso metodo di Vault Semplice (Argon2id e AES-256-GCM) e messo dentro un normale QR che qualsiasi fotocamera sa leggere.</span></p>
-    <a class="btn btn--primary" href="#studio" onclick="document.getElementById('vqr-on').checked || document.getElementById('vqr-on').click()"><i class="fa-solid fa-lock" aria-hidden="true"></i><span class="en">Create a Vault QR</span><span class="it">Crea un Vault QR</span></a>
+<section class="vs-sec" id="faq"><div class="vs-wrap faq">
+  <h2 class="vs-h2"><span class="en">Questions.</span><span class="it">Domande.</span></h2>
+  <div class="vs-faq">
+    <details><summary><span class="en">Do the codes expire?</span><span class="it">I codici scadono?</span></summary><p><span class="en">No. The content is written inside the code itself, without passing through our site, so it works as long as the page it points to exists. For the same reason it cannot be changed after printing. Vault QR codes are different: they open through a Vault Semplice page or app.</span><span class="it">No. Il contenuto è scritto dentro il codice, senza passare dal nostro sito, quindi funziona finché esiste la pagina a cui porta. Per lo stesso motivo non si può cambiare dopo la stampa. I Vault QR fanno eccezione: si aprono con una pagina o un'app di Vault Semplice.</span></p></details>
+    <details><summary><span class="en">Do you see what I write?</span><span class="it">Vedete quello che scrivo?</span></summary><p><span class="en">No. The codes, the pictures and the files are made in your browser. The history stays in this browser too, and you can clear it.</span><span class="it">No. Codici, immagini e file vengono creati nel tuo browser. Anche la cronologia resta in questo browser e puoi svuotarla.</span></p></details>
+    <details><summary><span class="en">Is the readability check enough?</span><span class="it">Il controllo di lettura basta?</span></summary><p><span class="en">It finds most problems, but it is not a phone. Before printing many copies, print one and scan it from the real distance.</span><span class="it">Trova la maggior parte dei problemi, ma non è un telefono. Prima di stampare tante copie, stampane una e inquadrala dalla distanza vera.</span></p></details>
+    <details><summary><span class="en">Can I use them for work?</span><span class="it">Posso usarli per lavoro?</span></summary><p><span class="en">Yes, the site is free for everyone and the codes you make are yours. The source code has its own <a href="https://vaultsemplice.com/license">license</a>.</span><span class="it">Sì, il sito è gratuito per tutti e i codici che crei sono tuoi. Il codice sorgente ha la sua <a href="https://vaultsemplice.com/license">licenza</a>.</span></p></details>
   </div>
-  <div class="vs-steps vqr-steps">
-    <div class="vs-step"><h3><span class="en">Encrypt</span><span class="it">Cifra</span></h3><p><span class="en">Write the content, turn on Vault QR and choose a password. Nothing leaves this page.</span><span class="it">Scrivi il contenuto, attiva Vault QR e scegli una password. Niente esce da questa pagina.</span></p></div>
-    <div class="vs-step"><h3><span class="en">Share</span><span class="it">Condividi</span></h3><p><span class="en">Print or send the QR code, and give the password separately, for example by voice.</span><span class="it">Stampa o invia il QR e dai la password a parte, per esempio a voce.</span></p></div>
-    <div class="vs-step"><h3><span class="en">Open</span><span class="it">Apri</span></h3><p><span class="en">On an Android phone with Vault Semplice the camera opens the app, which asks for the password. Without the app, a Vault Semplice page offers the download or opens the code in the browser. The part of the address after the # stays on the device.</span><span class="it">Su un telefono Android con Vault Semplice la fotocamera apre l'app, che chiede la password. Senza app, una pagina di Vault Semplice propone il download o apre il codice nel browser. La parte dell'indirizzo dopo il # resta sul dispositivo.</span></p></div>
-  </div>
-  <p class="vs-small vqr-info__limits"><span class="en">Limits: up to 500 bytes of content; the password protects who can read the content, not the safety of the site a link points to. Already have a code? <a href="/open/">Open a Vault QR</a> · <a href="https://vaultsemplice.com/qr">Vault QR in the Vault Semplice apps</a>.</span><span class="it">Limiti: fino a 500 byte di contenuto; la password protegge chi può leggere il contenuto, non la sicurezza del sito a cui porta un link. Hai già un codice? <a href="/open/">Apri un Vault QR</a> · <a href="https://vaultsemplice.com/qr">Vault QR nelle app Vault Semplice</a>.</span></p>
 </div></section>
 
-<section class="vs-sec vs-sec--alt" id="features"><div class="vs-wrap">
-  <div class="vs-sec__head">
-    <p class="vs-eyebrow"><span class="en">Features</span><span class="it">Funzioni</span></p>
-    <h2 class="vs-h2"><span class="en">Everything you need, nothing sent anywhere.</span><span class="it">Tutto quello che serve, niente inviato altrove.</span></h2>
-  </div>
-  <div class="vs-grid vs-grid--3">
-    <div class="vs-card"><h3><span class="en">Ten content types</span><span class="it">Dieci tipi di contenuto</span></h3><p><span class="en">URL, Wi-Fi, social, WhatsApp, vCard, file, media, events, text and email.</span><span class="it">URL, Wi-Fi, social, WhatsApp, vCard, file, media, eventi, testo ed email.</span></p></div>
-    <div class="vs-card"><h3><span class="en">Full styling</span><span class="it">Stile completo</span></h3><p><span class="en">Modules, corners, colours, gradients, frames, logo and background image.</span><span class="it">Puntini, angoli, colori, sfumature, cornici, logo e immagine di sfondo.</span></p></div>
-    <div class="vs-card"><h3><span class="en">High-resolution export</span><span class="it">Esportazione ad alta risoluzione</span></h3><p><span class="en">PNG or WebP at 512, 1024, 2048 and 4096 pixels.</span><span class="it">PNG o WebP a 512, 1024, 2048 e 4096 pixel.</span></p></div>
-    <div class="vs-card"><h3><span class="en">Password-protected QR</span><span class="it">QR protetti da password</span></h3><p><span class="en">Vault QR encrypts the content inside the code: only who knows the password can read it.</span><span class="it">Vault QR cifra il contenuto dentro il codice: lo legge solo chi conosce la password.</span></p></div>
-    <div class="vs-card"><h3><span class="en">Opens in the app or in the browser</span><span class="it">Si apre nell'app o nel browser</span></h3><p><span class="en">Whoever receives a Vault QR opens it in the Vault Semplice apps (on Android straight from the camera) or in the browser, with nothing to install.</span><span class="it">Chi riceve un Vault QR lo apre nelle app Vault Semplice (su Android direttamente dalla fotocamera) o nel browser, senza installare niente.</span></p></div>
-    <div class="vs-card"><h3><span class="en">Local history</span><span class="it">Cronologia locale</span></h3><p><span class="en">The last QR codes you made, kept only in this browser, plus quick copy of the content.</span><span class="it">Gli ultimi QR creati, salvati solo in questo browser, e copia rapida del contenuto.</span></p></div>
-  </div>
-</div></section>
+<section class="last"><div class="vs-wrap"><h2 class="vs-h2"><span class="en">Ready to make yours?</span><span class="it">Pronto a fare il tuo?</span></h2><a class="btn btn--primary btn--lg" href="/create/"><i data-ic="qrcode"></i><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a></div></section>
 </main>
 
 <footer class="vs-foot" data-vs-current="qr" data-vs-name="QR Art Studio" data-vs-license="PolyForm Noncommercial">
   <div class="vs-foot__in">
-    <div class="vs-foot__brand"><a class="vs-brand" href="/"><img class="vs-brand__mark" src="logo.svg" alt="" width="32" height="32"><span>QR Art Studio</span></a>
-      <p><span class="en">Artistic QR codes made entirely in the browser.</span><span class="it">QR code artistici creati interamente nel browser.</span></p></div>
+    <div class="vs-foot__brand"><a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="32" height="32"><span>QR Art Studio</span></a>
+      <p><span class="en">QR codes with your own look, made entirely in the browser.</span><span class="it">QR code con il tuo stile, creati interamente nel browser.</span></p></div>
     <nav class="vs-foot__col" aria-label="QR Art Studio"><h2>QR Art Studio</h2>
-      <a href="#studio"><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a>
+      <a href="/create/"><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></a>
+      <a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a>
       <a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a>
-      <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next/releases/latest">Download</a>
       <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next">GitHub</a>
     </nav>
   </div>
   <div class="vs-foot__rights"><p></p></div>
 </footer>
-<script src="vs-kit.js"></script>
-<script src="/vendor/argon2.umd.min.js"></script>
-<script src="/vault-qr.js?v=2"></script>
-<script src="app.js?v=3"></script>
+<script src="/vs-kit.js?v=3"></script>
+<script src="/vendor/qrcode-generator.js?v=3"></script>
+<script src="/icons.js?v=3"></script>
+<script src="/qr-engine.js?v=3"></script>
+<script src="/qr-templates.js?v=3"></script>
+<script src="/home.js?v=3"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 [English](README.md) · [Italiano](README.it.md)
 
-Generatore gratuito di QR code personalizzati, con codice sorgente pubblico,, che funziona tutto nel browser. Dalla
+Generatore gratuito di QR code personalizzati, con codice sorgente pubblico, che funziona tutto nel browser. Dalla
 versione 2.0 crea anche i **Vault QR**: QR code il cui contenuto si apre solo con la password.
 
 **App:** https://qr-art-studio.vaultsemplice.com/
@@ -16,30 +16,36 @@ versione 2.0 crea anche i **Vault QR**: QR code il cui contenuto si apre solo co
 
 ## Funzioni
 
-- Dieci tipi di contenuto: link, Wi-Fi, profilo social, chat WhatsApp, biglietto da visita, file, contenuti multimediali, evento, testo ed email
-- Forme dei moduli e degli occhi, colori e sfumature, cornici con scritta, logo e immagine di sfondo
-- Esportazione PNG o WebP a 512, 1024, 2048 o 4096 pixel, disegnata a quella risoluzione (non ingrandita)
-- Cronologia locale degli ultimi codici, copia del contenuto codificato
+- Quindici tipi di contenuto: link (con etichette UTM facoltative), Wi-Fi, contatto, WhatsApp, profilo social, testo, evento, luogo, email, chiamata, SMS, Telegram, bonifico, PayPal e recensione Google
+- 24 modelli, 18 forme dei moduli, 10 cornici e 12 centri degli occhi, colori e sfumature, 11 cornici con la tua scritta, codice tondo o quadrato
+- Logo da un file o dalle icone incluse, immagine di sfondo, oppure una foto dentro il codice
+- **Controllo di lettura**: il codice finito viene decodificato davvero in cinque condizioni (da vicino, piccolo, sfocato, inclinato, con poca luce). Se si legge male, *Migliora* corregge il disegno
+- **Serie**: fino a 300 codici per volta da un elenco o da numeri, in uno ZIP o in fogli da stampare
+- PNG, JPG, WebP, SVG e PDF, disegnati alla misura scelta e non ingranditi
+- Annulla e ripeti, codici salvati, progetti `.qrart` per riprendere il lavoro
 - Vault QR: contenuto protetto da password, anche come file `.vaultqr`
 - Interfaccia in inglese e italiano, tema chiaro, scuro e automatico
-- Nessun account, nessun tracciamento: quello che scrivi non viene mai mandato a un server
+- Nessun account, nessun tracciamento, nessun file caricato da altri siti: quello che scrivi non viene mai mandato a un server
 
 ![Lo studio](docs/screenshots/studio.png)
+
+Il controllo di lettura usa un solo decodificatore ([jsQR](https://github.com/cozmo/jsQR)): dice che il codice è fatto bene, non che
+ogni telefono lo leggerà. Prima di stampare molte copie, prova il codice stampato con qualche telefono.
 
 ## Vault QR
 
 Un Vault QR è un QR code normale, che la fotocamera di qualsiasi telefono legge. Contiene un link del tipo
 `https://vaultsemplice.com/qr#VQR1.<dati>`, dove `<dati>` è il contenuto cifrato con la tua password.
 
-1. **Cifra.** Scrivi il contenuto (un link, un testo breve o una rete Wi-Fi), attiva Vault QR e scegli una
-   password di almeno 10 caratteri. La cifratura avviene in questa pagina.
+1. **Cifra.** Scrivi il contenuto (un link, un testo breve o una rete Wi-Fi), nella pagina
+   [`/protect/`](https://qr-art-studio.vaultsemplice.com/protect/) e scegli una password di almeno 10 caratteri. La cifratura avviene in questa pagina.
 2. **Condividi.** Stampa o manda il QR code e comunica la password a parte, per esempio a voce.
 3. **Apri.** Su un telefono Android con l'app Vault Semplice la fotocamera apre l'app, che chiede la password.
    Senza l'app, una pagina di Vault Semplice propone il download o decifra il codice nel browser. La parte
    dell'indirizzo dopo `#` non arriva al server. Lo studio ha anche una sua pagina di apertura,
    [`/open/`](https://qr-art-studio.vaultsemplice.com/open/).
 
-![Vault QR nello studio](docs/screenshots/vault-qr.png)
+![Pagina Vault QR](docs/screenshots/vault-qr.png)
 
 | | |
 |---|---|
@@ -65,7 +71,7 @@ Il sito è statico: non c'è niente da compilare. Serve Node.js 20 o successivo.
 
 ```bash
 npm run check   # ogni file caricato dalle pagine esiste, nessun dato privato nel sito
-npm test        # Vault QR: cifratura, password sbagliata, codici rovinati, codici campione comuni
+npm test        # contenuti, disegno, progetti ostili, Vault QR e i suoi codici campione comuni
 npm run dev     # anteprima locale con wrangler (scaricato da npx)
 ```
 
@@ -75,25 +81,31 @@ Va bene anche qualsiasi server statico, per esempio `python -m http.server --dir
 
 ```text
 public/
-  index.html             Pagina e studio
-  app.js                 Generatore, editor, esportazione e cronologia
-  qr.css                 Stili dello studio
-  vs-kit.css, vs-kit.js  Grafica comune dei siti dei progetti Vault Semplice (tema, lingua, piè di pagina)
-  vault-qr.js            Cifratura e decifratura Vault QR (VQR1)
-  vendor/                Argon2id di hash-wasm (MIT), con la sua licenza
+  index.html             Introduzione
+  create/                Lo studio: editor, controllo di lettura, serie, codici salvati
+  protect/               Pagina che crea un Vault QR
   open/                  Pagina che apre un Vault QR
+  qr-content.js          Dai campi al testo dentro il codice
+  qr-engine.js           Disegno del codice (SVG e canvas)
+  qr-templates.js        Disegni già pronti
+  qr-export.js           File PNG, JPG, WebP, SVG, PDF e ZIP
+  vault-qr.js            Cifratura e decifratura Vault QR (VQR1)
+  icons.js, qr.css       Icone e stili
+  vs-kit.css, vs-kit.js  Grafica comune dei siti dei progetti Vault Semplice (tema, lingua, piè di pagina)
+  vendor/                Librerie, con le loro licenze
 tests/                   Prove Node e codici campione comuni
 scripts/check.mjs        Controlli statici
 docs/screenshots/        Immagini della versione pubblicata
 wrangler.jsonc           Worker Cloudflare con file statici
 ```
 
-La pagina carica due librerie da cdnjs: `qrcode-generator` 1.4.4 e le icone Font Awesome 6.4.0.
+Librerie, tutte servite da questo sito: `qrcode-generator` (MIT), `jsQR` (Apache 2.0), Argon2id di `hash-wasm` (MIT) e icone di
+Font Awesome Free (CC BY 4.0).
 
 ## Privacy
 
-I QR code vengono creati ed esportati nel browser. Preferenze e cronologia restano solo nel `localStorage`
-del dispositivo e si cancellano dall'interfaccia. Per un Vault QR la cronologia conserva solo il codice
+I QR code vengono creati ed esportati nel browser. Preferenze e codici salvati restano solo nel `localStorage`
+del dispositivo e si cancellano dall'interfaccia. Per un Vault QR l'elenco conserva solo il codice
 cifrato; la password non viene mai salvata.
 
 ## Documenti

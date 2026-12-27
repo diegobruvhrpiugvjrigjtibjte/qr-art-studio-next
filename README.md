@@ -16,30 +16,36 @@ it also makes **Vault QR** codes: QR codes whose content opens only with a passw
 
 ## Features
 
-- Ten content types: link, Wi-Fi, social profile, WhatsApp chat, contact card, file, media, event, text and email
-- Module and eye shapes, colours and gradients, frames with a caption, logo and background image
-- PNG or WebP export at 512, 1024, 2048 or 4096 pixels, drawn at that resolution (not upscaled)
-- Local history of the last codes, copy of the encoded content
-- Vault QR: password-protected content, also as a `.vaultqr` file
+- Fifteen kinds of content: link (with optional UTM tags), Wi-Fi, contact card, WhatsApp, social profile, text, event, place, email, call, SMS, Telegram, bank transfer, PayPal and Google review
+- 24 templates, 18 module shapes, 10 eye frames and 12 eye centres, colours and gradients, 11 frames with your own text, round or square code
+- Logo from a file or from the built-in icons, background image, or a photo inside the code
+- **Reading check**: the finished code is really decoded in five conditions (close up, small, out of focus, tilted, poor light). When it reads badly, *Improve* corrects the design
+- **Series**: up to 300 codes at a time from a list or from numbers, as a ZIP or as sheets to print
+- PNG, JPG, WebP, SVG and PDF, drawn at the chosen size and not upscaled
+- Undo and redo, saved codes, `.qrart` project files to go on working later
+- Vault QR: content protected with a password, also as a `.vaultqr` file
 - English and Italian interface, light, dark and automatic theme
-- No account, no tracking: the content you type is never sent to a server
+- No account, no tracking, no files loaded from other sites: the content you type is never sent to a server
 
 ![The studio](docs/screenshots/studio.png)
+
+The reading check uses one decoder ([jsQR](https://github.com/cozmo/jsQR)): it says that the code is sound, not that every phone
+will read it. Before printing many copies, try the printed code with a few phones.
 
 ## Vault QR
 
 A Vault QR is an ordinary QR code that any phone camera can read. What it holds is a link of the form
 `https://vaultsemplice.com/qr#VQR1.<data>`, where `<data>` is the content encrypted with your password.
 
-1. **Encrypt.** Write the content (a link, a short text or a Wi-Fi network), turn on Vault QR and choose a
-   password of at least 10 characters. The encryption happens on this page.
+1. **Encrypt.** Write the content (a link, a short text or a Wi-Fi network), on the page
+   [`/protect/`](https://qr-art-studio.vaultsemplice.com/protect/) and choose a password of at least 10 characters. The encryption happens on this page.
 2. **Share.** Print or send the QR code, and give the password separately, for example by voice.
 3. **Open.** On an Android phone with the Vault Semplice app, the camera opens the app, which asks for the
    password. Without the app, a Vault Semplice page offers the download or decrypts the code in the browser.
    The part of the address after `#` is not sent to the server. The studio also has its own opening page,
    [`/open/`](https://qr-art-studio.vaultsemplice.com/open/).
 
-![Vault QR in the studio](docs/screenshots/vault-qr.png)
+![Vault QR page](docs/screenshots/vault-qr.png)
 
 | | |
 |---|---|
@@ -65,7 +71,7 @@ The site is static: no build step. Requirements: Node.js 20 or later.
 
 ```bash
 npm run check   # every file the pages load exists, no private data in the site
-npm test        # Vault QR: encryption, wrong password, damaged codes, shared sample codes
+npm test        # contents, drawing, hostile projects, Vault QR and its shared sample codes
 npm run dev     # local preview with wrangler (downloaded by npx)
 ```
 
@@ -75,25 +81,31 @@ Any static server works too, for example `python -m http.server --directory publ
 
 ```text
 public/
-  index.html             Page and studio
-  app.js                 Generator, editor, export and history
-  qr.css                 Studio styles
-  vs-kit.css, vs-kit.js  Shared look of the Vault Semplice project sites (theme, language, footer)
-  vault-qr.js            Vault QR encryption and decryption (VQR1)
-  vendor/                Argon2id from hash-wasm (MIT), with its licence
+  index.html             Introduction
+  create/                The studio: editor, reading check, series, saved codes
+  protect/               Page that makes a Vault QR
   open/                  Page that opens a Vault QR
+  qr-content.js          From the fields to the text inside the code
+  qr-engine.js           Drawing of the code (SVG and canvas)
+  qr-templates.js        Ready-made designs
+  qr-export.js           PNG, JPG, WebP, SVG, PDF and ZIP files
+  vault-qr.js            Vault QR encryption and decryption (VQR1)
+  icons.js, qr.css       Icons and styles
+  vs-kit.css, vs-kit.js  Shared look of the Vault Semplice project sites (theme, language, footer)
+  vendor/                Libraries, with their licences
 tests/                   Node tests and shared sample codes
 scripts/check.mjs        Static checks
 docs/screenshots/        Images of the published version
 wrangler.jsonc           Cloudflare Worker with static assets
 ```
 
-The page loads two libraries from cdnjs: `qrcode-generator` 1.4.4 and the Font Awesome 6.4.0 icons.
+Libraries, all served from this site: `qrcode-generator` (MIT), `jsQR` (Apache 2.0), Argon2id from `hash-wasm` (MIT) and icons from
+Font Awesome Free (CC BY 4.0).
 
 ## Privacy
 
-QR codes are generated and exported in the browser. Preferences and history are kept only in the
-`localStorage` of the device and can be deleted from the interface. For a Vault QR the history keeps only
+QR codes are generated and exported in the browser. Preferences and saved codes are kept only in the
+`localStorage` of the device and can be deleted from the interface. For a Vault QR the list keeps only
 the encrypted code; the password is never stored.
 
 ## Documents

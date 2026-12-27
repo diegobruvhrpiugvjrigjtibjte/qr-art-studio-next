@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-en-doctitle="Protect a QR code with a password – QR Art Studio" data-it-doctitle="Proteggi un QR code con una password – QR Art Studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protect a QR code with a password – QR Art Studio</title>
+<meta name="description" content="Vault QR: a QR code whose content opens only with the password. Encrypted on your device with Argon2id and AES-256-GCM.">
+<link rel="canonical" href="https://qr-art-studio.vaultsemplice.com/protect/">
+<meta property="og:title" content="Protect a QR code with a password – QR Art Studio">
+<meta property="og:description" content="Vault QR: a QR code whose content opens only with the password. Encrypted on your device with Argon2id and AES-256-GCM.">
+<meta property="og:url" content="https://qr-art-studio.vaultsemplice.com/protect/">
+<meta property="og:image" content="https://qr-art-studio.vaultsemplice.com/og.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<link rel="stylesheet" href="/vs-kit.css">
+<link rel="stylesheet" href="/qr.css?v=3">
+</head>
+<body>
+<header class="vs-top"><div class="vs-top__in">
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
+  <nav class="vs-nav" aria-label="QR Art Studio"><a href="/create/"><span class="en">Create</span><span class="it">Crea</span></a><a href="/protect/" aria-current=page><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a><a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a></nav>
+  <div class="vs-top__actions">
+    <label class="vs-pref"><select data-vs-theme></select></label>
+    <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
+    <a class="btn btn--primary vs-top__cta" href="/create/"><i data-ic="qrcode"></i><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a><button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<main class="vs-wrap prot">
+  <div class="prot__head">
+    <p class="vs-eyebrow">Vault QR</p>
+    <h1 class="vs-h2"><span class="en">A QR code that opens only with the password.</span><span class="it">Un QR code che si apre solo con la password.</span></h1>
+    <p class="vs-sub"><span class="en">The content is encrypted on this device and stored inside the code. Anyone can scan it, only those who know the password can read it.</span><span class="it">Il contenuto viene cifrato su questo dispositivo e messo dentro il codice. Chiunque può inquadrarlo, lo legge solo chi conosce la password.</span></p>
+  </div>
+  <div class="prot__grid">
+    <form class="box" id="form" autocomplete="off" novalidate>
+      <h2 class="box__title"><span class="box__num">1</span><span class="en">What do you want to protect?</span><span class="it">Cosa vuoi proteggere?</span></h2>
+      <div class="segs" id="kinds" role="group">
+        <button type="button" data-kind="link" aria-pressed="true"><i data-ic="link"></i><span class="en">Link</span><span class="it">Link</span></button><button type="button" data-kind="text" aria-pressed="false"><i data-ic="align-left"></i><span class="en">Text</span><span class="it">Testo</span></button><button type="button" data-kind="wifi" aria-pressed="false"><i data-ic="wifi"></i>Wi-Fi</button>
+      </div>
+      <div data-for="link"><div class="f"><label for="p-link"><span class="en">Web address</span><span class="it">Indirizzo web</span></label><input class="field" id="p-link" inputmode="url" data-en-placeholder="www.example.com/private" data-it-placeholder="www.esempio.com/privato"></div></div>
+      <div data-for="text" hidden><div class="f"><label for="p-text"><span class="en">Text</span><span class="it">Testo</span></label><textarea class="field" id="p-text" rows="5" data-en-placeholder="A note, an address, a code" data-it-placeholder="Una nota, un indirizzo, un codice"></textarea></div></div>
+      <div data-for="wifi" hidden class="row2"><div class="f"><label for="p-ssid"><span class="en">Network name</span><span class="it">Nome della rete</span></label><input class="field" id="p-ssid"></div><div class="f"><label for="p-wpass"><span class="en">Wi-Fi password</span><span class="it">Password del Wi-Fi</span></label><input class="field" id="p-wpass"></div></div>
+      <p class="count" id="count"></p>
+      <h2 class="box__title"><span class="box__num">2</span><span class="en">Choose the password</span><span class="it">Scegli la password</span></h2>
+      <div class="f"><label for="p-pass">Password</label><span class="secret"><input type="password" class="field" id="p-pass" autocomplete="new-password" spellcheck="false"><button type="button" id="p-eye" data-en-aria-label="Show or hide" data-it-aria-label="Mostra o nascondi"><i data-ic="eye"></i></button></span></div>
+      <div class="meter" id="meter" data-level="0"><i></i><i></i><i></i><i></i></div>
+      <p class="hint" id="meter-text"><span class="en">At least 10 characters. A phrase of four or more words works well.</span><span class="it">Almeno 10 caratteri. Va bene una frase di quattro o più parole.</span></p>
+      <div class="f"><label for="p-pass2"><span class="en">Repeat the password</span><span class="it">Ripeti la password</span></label><input type="password" class="field" id="p-pass2" autocomplete="new-password" spellcheck="false"></div>
+      <button type="button" class="linkish" id="p-gen"><i data-ic="key"></i><span class="en">Create a strong one for me</span><span class="it">Creane una forte per me</span></button>
+      <p class="vqr__warn"><span class="en">Nobody can recover this password, not even us. Whoever has the code can try passwords for as long as they like: do not use a short or common one, and send it separately from the code.</span><span class="it">Nessuno può recuperare questa password, nemmeno noi. Chi ha il codice può provare password per tutto il tempo che vuole: non usarne una corta o comune, e mandala separata dal codice.</span></p>
+      <button type="submit" class="btn btn--primary btn--lg wide" id="p-go"><i data-ic="lock"></i><span class="en">Create the protected code</span><span class="it">Crea il codice protetto</span></button>
+      <p id="p-msg" class="vqr__status" aria-live="polite"></p>
+    </form>
+    <section class="box prot__result" id="result" aria-live="polite">
+      <h2 class="box__title"><span class="box__num">3</span><span class="en">Your protected code</span><span class="it">Il tuo codice protetto</span></h2>
+      <div id="empty" class="prot__empty"><i data-ic="lock"></i><p><span class="en">It appears here when you have chosen content and password.</span><span class="it">Compare qui quando hai scelto contenuto e password.</span></p></div>
+      <div id="ready" hidden>
+        <div class="prot__qr" id="p-qr"></div>
+        <div class="prot__looks" id="looks"></div>
+        <div class="prot__actions">
+          <button type="button" class="btn btn--primary" id="p-png"><i data-ic="download"></i>PNG</button><button type="button" class="btn" id="p-svg"><i data-ic="download"></i>SVG</button><button type="button" class="btn" id="p-file"><i data-ic="file-arrow-down"></i>.vaultqr</button>
+        </div>
+        <a class="btn btn--outline wide" id="p-studio" href="/create/"><i data-ic="palette"></i><span class="en">Customise it in the studio</span><span class="it">Personalizzalo nello studio</span></a>
+        <a class="linkish" id="p-try" target="_blank" rel="noopener"><i data-ic="unlock"></i><span class="en">Try to open it</span><span class="it">Prova ad aprirlo</span></a>
+      </div>
+    </section>
+  </div>
+  <div class="vs-steps prot__how">
+    <div class="vs-step"><h3><span class="en">Share</span><span class="it">Condividi</span></h3><p><span class="en">Print the code or send it. Give the password another way, for example by voice.</span><span class="it">Stampa il codice o mandalo. Dai la password in un altro modo, per esempio a voce.</span></p></div>
+    <div class="vs-step"><h3><span class="en">Open</span><span class="it">Apri</span></h3><p><span class="en">The phone camera leads to a page, or to the Vault Semplice app on Android, that asks for the password.</span><span class="it">La fotocamera del telefono porta a una pagina, o all'app Vault Semplice su Android, che chiede la password.</span></p></div>
+    <div class="vs-step"><h3><span class="en">Read</span><span class="it">Leggi</span></h3><p><span class="en">The content is decrypted on the phone. The code is never sent to the server. Have a code already? <a href="/open/">Open it here</a>.</span><span class="it">Il contenuto viene decifrato sul telefono. Il codice non viene mai mandato al server. Hai già un codice? <a href="/open/">Aprilo qui</a>.</span></p></div>
+  </div>
+  <p class="vs-small prot__foot"><span class="en">Encryption: Argon2id (64 MiB) and AES-256-GCM, the same as <a href="https://vaultsemplice.com/">Vault Semplice</a>. A QR code holds up to 500 bytes: to encrypt files use <a href="https://vaultsemplice.com/">Vault Semplice</a>.</span><span class="it">Cifratura: Argon2id (64 MiB) e AES-256-GCM, la stessa di <a href="https://vaultsemplice.com/">Vault Semplice</a>. Un QR contiene fino a 500 byte: per cifrare file interi usa <a href="https://vaultsemplice.com/">Vault Semplice</a>.</span></p>
+</main>
+<footer class="vs-foot" data-vs-current="qr" data-vs-name="QR Art Studio" data-vs-license="PolyForm Noncommercial">
+  <div class="vs-foot__in">
+    <div class="vs-foot__brand"><a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="32" height="32"><span>QR Art Studio</span></a>
+      <p><span class="en">QR codes with your own look, made entirely in the browser.</span><span class="it">QR code con il tuo stile, creati interamente nel browser.</span></p></div>
+    <nav class="vs-foot__col" aria-label="QR Art Studio"><h2>QR Art Studio</h2>
+      <a href="/create/"><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></a>
+      <a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a>
+      <a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a>
+      <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next">GitHub</a>
+    </nav>
+  </div>
+  <div class="vs-foot__rights"><p></p></div>
+</footer>
+<script src="/vs-kit.js?v=3"></script>
+<script src="/vendor/qrcode-generator.js?v=3"></script>
+<script src="/icons.js?v=3"></script>
+<script src="/qr-engine.js?v=3"></script>
+<script src="/qr-templates.js?v=3"></script>
+<script src="/qr-content.js?v=3"></script>
+<script src="/qr-export.js?v=3"></script>
+<script src="/vendor/argon2.umd.min.js?v=3"></script>
+<script src="/vault-qr.js?v=3"></script>
+<script src="/protect/protect.js?v=3"></script>
+</body>
+</html>

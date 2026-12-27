@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 — 2026-12-28
+
+- Separate pages: introduction (`/`), studio (`/create/`), password-protected codes (`/protect/`), opening
+  page (`/open/`). Old links still work.
+- New studio: 15 kinds of content, 24 templates, 18 module shapes, 11 frames, photo inside the code, logo from
+  the built-in icons, undo and redo, `.qrart` project files.
+- Reading check in five conditions, with a button that corrects a design that reads badly.
+- Series of up to 300 codes from a list or from numbers, as a ZIP or as sheets to print.
+- SVG, PDF and JPG besides PNG and WebP.
+- The File and Media kinds of content became Link: they only held an address.
+- No more files loaded from cdnjs: every library is served from the site.
 
 - License: from the MIT License to the PolyForm Noncommercial License 1.0.0 with additional permissions
   (PERMISSIONS.md) and a commercial license (COMMERCIAL.md). The site stays free for everyone, also for work.

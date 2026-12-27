@@ -1,37 +1,26 @@
-// Static checks: every file the pages load exists, and no private data ended up in the site.
-import { readFile, access } from "node:fs/promises";
+// Static checks: every file the pages load exists, nothing is loaded from other sites, no private data in the site.
+import { readFile, access, readdir } from "node:fs/promises";
 
-const required = [
-  "public/index.html",
-  "public/app.js",
-  "public/qr.css",
-  "public/vs-kit.css",
-  "public/vs-kit.js",
-  "public/vault-qr.js",
-  "public/vendor/argon2.umd.min.js",
-  "public/open/index.html",
-  "public/open/open.js",
-  "public/logo.svg",
-  "public/og.png",
-  "public/robots.txt",
-  "public/sitemap.xml",
-];
-await Promise.all(required.map((file) => access(file)));
-
-const pages = {
-  "public/index.html": ["vs-kit.css", "qr.css", "vs-kit.js", "/vendor/argon2.umd.min.js", "vault-qr.js", "app.js"],
-  "public/open/index.html": ["/vs-kit.css", "/qr.css", "/vendor/argon2.umd.min.js", "/vault-qr.js", "open.js"],
-};
-for (const [page, refs] of Object.entries(pages)) {
-  const html = await readFile(page, "utf8");
-  const missing = refs.filter((ref) => !html.includes(ref));
-  if (missing.length) throw new Error(`${page} does not load: ${missing.join(", ")}`);
+const pages = ["index.html", "create/index.html", "protect/index.html", "open/index.html"];
+let refs = 0;
+for (const page of pages) {
+  const html = await readFile(`public/${page}`, "utf8");
+  for (const [, url] of html.matchAll(/<(?:script|img)\b[^>]*\bsrc="([^"]+)"/g)) await check(page, url);
+  for (const [tag, url] of html.matchAll(/<link\b[^>]*\bhref="([^"]+)"[^>]*>/g)) if (/rel="(stylesheet|icon)"/.test(tag)) await check(page, url);
 }
+async function check(page, url) {
+  if (url.startsWith("data:")) return;
+  if (/^(https?:)?\/\//.test(url)) throw new Error(`${page} loads a file from another site: ${url}`);
+  const path = new URL(url, `http://x/${page}`).pathname;
+  await access(`public${path}`).catch(() => { throw new Error(`${page} loads a missing file: ${path}`); });
+  refs++;
+}
+for (const file of ["_headers", "robots.txt", "sitemap.xml", "og.png", "create/check-worker.js"]) await access(`public/${file}`);
 
-const own = ["public/index.html", "public/app.js", "public/open/index.html", "public/open/open.js", "public/vault-qr.js"];
-const text = (await Promise.all(own.map((file) => readFile(file, "utf8")))).join("\n").toLowerCase();
+const own = (await readdir("public", { recursive: true })).map((f) => f.replaceAll("\\", "/")).filter((f) => /\.(html|js|css)$/.test(f) && !f.startsWith("vendor/"));
+const text = (await Promise.all(own.map((file) => readFile(`public/${file}`, "utf8")))).join("\n").toLowerCase();
 const forbidden = ["gmail.com", "lacarbonara", "localhost:", "127.0.0.1"];
 const found = forbidden.filter((term) => text.includes(term));
 if (found.length) throw new Error(`Content that must not be published: ${found.join(", ")}`);
 
-console.log(`Checks passed: ${required.length} files, page references, no private data.`);
+console.log(`Checks passed: ${pages.length} pages, ${refs} references, ${own.length} own files, no private data.`);

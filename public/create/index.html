@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-en-doctitle="Create a QR code – QR Art Studio" data-it-doctitle="Crea un QR code – QR Art Studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create a QR code – QR Art Studio</title>
+<meta name="description" content="Free QR code editor: 15 kinds of content, 18 dot shapes, logos, frames, pictures inside the code, readability check, PNG, SVG and PDF.">
+<link rel="canonical" href="https://qr-art-studio.vaultsemplice.com/create/">
+<meta property="og:title" content="Create a QR code – QR Art Studio">
+<meta property="og:description" content="Free QR code editor: 15 kinds of content, 18 dot shapes, logos, frames, pictures inside the code, readability check, PNG, SVG and PDF.">
+<meta property="og:url" content="https://qr-art-studio.vaultsemplice.com/create/">
+<meta property="og:image" content="https://qr-art-studio.vaultsemplice.com/og.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<link rel="stylesheet" href="/vs-kit.css">
+<link rel="stylesheet" href="/qr.css?v=3">
+<link rel="stylesheet" href="studio.css?v=3">
+</head>
+<body class="app">
+<header class="vs-top"><div class="vs-top__in">
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
+  <nav class="vs-nav" aria-label="QR Art Studio"><a href="/create/" aria-current=page><span class="en">Create</span><span class="it">Crea</span></a><a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a><a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a></nav>
+  <div class="vs-top__actions">
+    <label class="vs-pref"><select data-vs-theme></select></label>
+    <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
+    <button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<main class="ws">
+  <h1 class="sr"><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></h1>
+  <nav class="rail" id="rail" data-en-aria-label="Sections of the editor" data-it-aria-label="Sezioni dell'editor"></nav>
+  <section class="panel" id="panel"><h2 id="panel-title"></h2><div id="panel-body"></div></section>
+  <section class="stage" id="stage" data-en-aria-label="Preview" data-it-aria-label="Anteprima">
+    <div class="stage__top">
+      <button type="button" id="undo" class="tool" data-en-title="Undo" data-it-title="Annulla" data-en-aria-label="Undo" data-it-aria-label="Annulla"><i data-ic="rotate-left"></i></button><button type="button" id="redo" class="tool" data-en-title="Redo" data-it-title="Ripeti" data-en-aria-label="Redo" data-it-aria-label="Ripeti"><i data-ic="rotate-right"></i></button>
+      <span class="stage__facts" id="facts"></span><button type="button" class="grade" id="grade"></button>
+      <button type="button" id="surprise" class="tool" data-en-title="Surprise me" data-it-title="Sorprendimi" data-en-aria-label="Surprise me" data-it-aria-label="Sorprendimi"><i data-ic="shuffle"></i><span class="en">Surprise me</span><span class="it">Sorprendimi</span></button><button type="button" id="reset" class="tool" data-en-title="Start over" data-it-title="Ricomincia" data-en-aria-label="Start over" data-it-aria-label="Ricomincia"><i data-ic="arrows-rotate"></i></button>
+    </div>
+    <div class="stage__view"><div id="canvas-box"><canvas id="qr" role="img" data-en-aria-label="Preview of the QR code" data-it-aria-label="Anteprima del QR code"></canvas>
+      <p id="too-long" class="stage__msg" hidden><i data-ic="triangle-exclamation"></i><span class="en">Too much content for one QR code: shorten it.</span><span class="it">Troppo contenuto per un solo QR code: accorcialo.</span></p></div>
+      <p class="stage__demo"><span class="en">Example. Write your content to make it yours.</span><span class="it">Esempio. Scrivi il tuo contenuto per farlo tuo.</span></p></div>
+    <div id="check" class="check" aria-live="polite"></div>
+    <div class="out">
+      <label><span class="sr"><span class="en">Format</span><span class="it">Formato</span></span><select id="format" class="field"><option value="png">PNG</option><option value="svg" data-en-text="SVG (vector)" data-it-text="SVG (vettoriale)">SVG</option><option value="pdf" data-en-text="PDF (print)" data-it-text="PDF (stampa)">PDF</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></label>
+      <label><span class="sr"><span class="en">Size</span><span class="it">Dimensione</span></span><select id="size" class="field"></select></label>
+      <button type="button" id="download" class="btn btn--primary" data-needs disabled><i data-ic="download"></i><span class="en">Download</span><span class="it">Scarica</span></button>
+      <span class="out__more">
+        <button type="button" id="copy" class="tool" data-needs disabled data-en-title="Copy the picture" data-it-title="Copia l'immagine" data-en-aria-label="Copy the picture" data-it-aria-label="Copia l'immagine"><i data-ic="copy"></i></button>
+        <button type="button" id="save" class="tool" data-needs disabled data-en-title="Save in this browser" data-it-title="Salva in questo browser" data-en-aria-label="Save in this browser" data-it-aria-label="Salva in questo browser"><i data-ic="bookmark"></i></button>
+        <button type="button" id="share" class="tool" data-needs disabled data-en-title="Share" data-it-title="Condividi" data-en-aria-label="Share" data-it-aria-label="Condividi"><i data-ic="share-nodes"></i></button>
+      </span>
+    </div>
+  </section>
+  <div id="toast" class="toast" role="status"></div>
+</main>
+<script src="/vs-kit.js?v=3"></script>
+<script src="/vendor/qrcode-generator.js?v=3"></script>
+<script src="/icons.js?v=3"></script>
+<script src="/qr-engine.js?v=3"></script>
+<script src="/qr-templates.js?v=3"></script>
+<script src="/qr-content.js?v=3"></script>
+<script src="/qr-export.js?v=3"></script>
+<script src="/vault-qr.js?v=3"></script>
+<script src="/create/check.js?v=3"></script>
+<script src="/create/studio.js?v=3"></script>
+</body>
+</html>
