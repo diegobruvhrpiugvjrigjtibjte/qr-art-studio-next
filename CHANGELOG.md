@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.1.0 — 2026-12-28
+
+- Right-button menus in the board and in the studio: on the sheet, on items and connections, on the sheet names at the
+  bottom (rename, duplicate, download, move, empty, delete) and on the bars. Text fields keep the menu of the browser.
+- Export up to 16K (16384 pixels) in PNG and JPG. Large PNG files are written in strips, with little memory.
+- Move items to another sheet, new board, download of a single code or a single sheet.
+- Fixed in the board: long lists could create more sheets than are saved, connections over the limit were lost without
+  a warning, Alt + click left a hidden copy, *In a grid* moved locked items, codes made from another sheet landed on the
+  first one, two open tabs could create a false copy of a project.
+- Fixed in the studio: templates replaced the text of the frame, opening a template from the home page lost the draft,
+  foreign numbers kept the national zero, lists broke Wi-Fi lines and links with a semicolon, comma-separated files and
+  accents saved by Excel.
+
 ## 4.0.0 — 2026-12-28
 
 - Passwords inside the studio: any content can be encrypted while keeping the design. Three security levels

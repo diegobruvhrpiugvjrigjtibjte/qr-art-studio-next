@@ -72,14 +72,15 @@
 
   function webAddress(s) {
     s = t(s); if (!s) return '';
-    if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[^/:]+\.[^/:]+:\d+/.test(s)) s = 'https://' + s;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^([^/:]+\.[^/:]+|localhost):\d+/i.test(s)) s = (/^localhost\b/i.test(s) ? 'http://' : 'https://') + s;
     if (/\s/.test(s)) return null;
     if (/^https?:/i.test(s)) { try { var u = new URL(s); if (u.hostname.indexOf('.') < 0 && u.hostname !== 'localhost') return null; } catch (e) { return null; } }
     return s;
   }
   function intl(v) {
     var n = t(v.phone); if (!n) return '';
-    var plus = /^(\+|00)/.test(n), d = n.replace(/^00/, '').replace(/\D/g, '');
+    var plus = /^(\+|00)/.test(n), d = n.replace(/\(0\)/, plus ? '' : '0').replace(/^00/, '').replace(/\D/g, '');
+    if (!plus && (v.prefix || '+39') !== '+39') d = d.replace(/^0/, ''); // 07700... in the UK is +44 7700...: only Italy keeps the zero
     var full = plus ? d : (v.prefix || '+39').replace(/\D/g, '') + d;
     return d.length < 5 || full.length > 15 ? null : full;
   }
@@ -163,6 +164,26 @@
   var CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 };
   var bytes = function (s) { return new TextEncoder().encode(s || '').length; };
 
+  // One text typed or pasted by a person: a web address without https:// gets it, "LOT.A12" or "file.txt" stay as they are.
+  var TLD = /\.([a-z]{2}|com|net|org|info|biz|edu|gov|app|dev|shop|store|online|site|website|cloud|blog|tech|art|design|studio|club|xyz|live|life|world|travel|hotel|restaurant|pizza|cafe|bar|menu|events|agency|group|email|link|page|pro|name|mobi|academy|school|digital|media|news|photo|photography|video|music|games|space|today|zone|coop|museum|bio|social|services|solutions|center|city|house|land|farm|wine|fashion|jewelry|fitness|health|clinic|care|legal|finance|bank)$/i;
+  function asContent(s) {
+    if (/^www\.\S+$/i.test(s)) return webAddress(s) || s;
+    var m = s.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/\S*)?$/i);
+    return m && (TLD.test(m[1]) || (m[2] && /\.[a-z]{2,}$/i.test(m[1]))) ? webAddress(s) || s : s;
+  }
+  // Lists: "name; content", also with tabs, or with commas when a link follows. A line that is already a content is never split.
+  function lines(text, max) {
+    var un = function (x) { return x.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"'); }, known = /^"?(https?:\/\/|www\.|wifi:|mailto:|tel:|smsto:|geo:)/i;
+    return String(text).replace(/^\ufeff/, '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, max).map(function (l) {
+      var m = null;
+      if (!known.test(l)) {
+        m = l.match(/^("(?:[^"]|"")*")\s*[;\t](.*)$/) || l.match(/^([^";\t][^;\t]*|)[;\t](.*)$/);
+        if (!m) { m = l.match(/^("(?:[^"]|"")*"|[^,"]*)\s*,(.*)$/); if (m && !known.test(m[2].trim())) m = null; }
+      }
+      return m && m[2].trim() ? { name: un(m[1]), data: asContent(un(m[2])) } : { name: '', data: asContent(un(l)) };
+    });
+  }
+
   function build(type, values) {
     var T = TYPES.find(function (x) { return x.id === type; }), v = values || {};
     if (!T) return none;
@@ -170,5 +191,5 @@
     return over ? { data: '', error: 'long', field: over.id } : BUILD[type](v);
   }
 
-  root.QRContent = { TYPES: TYPES, PREFIXES: PREFIXES, SOCIALS: SOCIALS, ERRORS: ERRORS, build: build, limit: limit, CAPACITY: CAPACITY, bytes: bytes, webAddress: webAddress };
+  root.QRContent = { TYPES: TYPES, PREFIXES: PREFIXES, SOCIALS: SOCIALS, ERRORS: ERRORS, build: build, limit: limit, CAPACITY: CAPACITY, bytes: bytes, webAddress: webAddress, asContent: asContent, lines: lines };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

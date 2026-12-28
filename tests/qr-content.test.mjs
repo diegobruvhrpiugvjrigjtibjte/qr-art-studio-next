@@ -21,3 +21,13 @@ test('hostile designs cannot put code into the SVG', () => {
   const s = QRArt.build('https://a.it', { c1: bad, c2: bad, bg: bad, eyeC: bad, frameC: bad, frame: 'bottom', frameText: bad, logo: 'text', logoText: '<a>"', mod: bad, size: bad, angle: 'x', font: bad }, { bg: { src: bad, w: 1, h: 1 } });
   assert.doesNotMatch(QRArt.toSVG(s), /<script|<a>/); assert.equal(QRArt.normalize({ logo: 'icon:"><x' }).logo, 'none');
 });
+test('foreign numbers lose the national zero, Italian ones keep it', () => {
+  assert.equal(d('whatsapp', { prefix: '+44', phone: '07700 900123' }), 'https://wa.me/447700900123'); assert.equal(d('phone', { prefix: '+49', phone: '0151 23456789' }), 'tel:+4915123456789'); assert.equal(d('phone', { prefix: '+39', phone: '06 1234567' }), 'tel:+39061234567'); assert.equal(d('phone', { phone: '+44 (0)20 7946 0018' }), 'tel:+442079460018');
+});
+test('lists: names, links and codes', () => {
+  const one = (s) => { const r = QRContent.lines(s, 9)[0]; return [r.name, r.data]; };
+  assert.deepEqual(one('Sala 1; www.a.it/1'), ['Sala 1', 'https://www.a.it/1']); assert.deepEqual(one('Sala 1,https://a.it/1'), ['Sala 1', 'https://a.it/1']); assert.deepEqual(one('"Sala; 1";"a ""b"""'), ['Sala; 1', 'a "b"']); assert.deepEqual(one('"Sala, 1",https://a.it'), ['Sala, 1', 'https://a.it']);
+  for (const s of ['WIFI:T:WPA;S:Casa;P:password1;;', 'https://a.it/a;b=1', 'https://a.it/?q=1,2', 'LOTTO.A12', 'Rossi, Anna', 'foto.jpeg', '1.2.3']) assert.deepEqual(one(s), ['', s]);
+  assert.deepEqual(one('miosito.it/menu'), ['', 'https://miosito.it/menu']); assert.equal(QRContent.lines('\ufeffa\r\n\r\nb', 9).length, 2);
+});
+test('the text of the frame: ours or written by the person', () => { assert.ok(QRTemplates.own('OFFERTA DI NATALE')); for (const t of QRTemplates.list) for (const l of ['it', 'en']) { const x = QRTemplates.design(t, l).frameText; if (x) assert.ok(!QRTemplates.own(x), x); } });

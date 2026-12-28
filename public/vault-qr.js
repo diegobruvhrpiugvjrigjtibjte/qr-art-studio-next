@@ -158,7 +158,7 @@
   // freeze during Argon2 and the memory with the password and the key is thrown away.
   function away(op, args) {
     return new Promise(function (res, rej) {
-      var w = new root.Worker('/vault-worker.js?v=4'), end = function () { clearTimeout(timer); w.terminate(); };
+      var w = new root.Worker('/vault-worker.js?v=5'), end = function () { clearTimeout(timer); w.terminate(); };
       var timer = setTimeout(function () { end(); rej(fail('failed')); }, 120000);
       w.onmessage = function (e) { end(); if (e.data.code) rej(fail(e.data.code)); else res(e.data.out); };
       w.onerror = function (e) { if (e.preventDefault) e.preventDefault(); end(); rej(fail('no_argon2')); };

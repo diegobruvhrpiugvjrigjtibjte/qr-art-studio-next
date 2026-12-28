@@ -81,6 +81,7 @@
     }
     $('facts').innerHTML = scene ? B(`${s.modules} × ${s.modules} modules · correction ${s.level}`, `${s.modules} × ${s.modules} moduli · correzione ${s.level}`) : '';
     clearTimeout(checkTimer); lastCheck = null;
+    if ($('format').value === 'poster') sizes(); // the number of sheets follows the shape of the frame
     if (!scene) { checkSeq++; showCheck(null); return; }
     showCheck('wait'); checkTimer = setTimeout(runCheck, 320);
   }
@@ -317,6 +318,10 @@
     if (rerender) { renderPanel(); commit(); } else later();
   }
 
+  function useTemplate(t) { // a text written by the person stays
+    const mine = S.design.frameText; S.design = QRArt.normalize(Object.assign({ frameText: mine }, QRTemplates.design(t, lang()), QRTemplates.own(mine) ? { frameText: mine } : {}));
+  }
+
   // ---- history and projects ----
   function history() { const h = store.get('qr-art-history', []); return Array.isArray(h) ? h.filter((x) => x && typeof x === 'object' && x.data) : []; }
   function remember(tell) {
@@ -350,17 +355,19 @@
   const stampName = () => `qr-${S.vault ? 'vault' : S.raw ? 'code' : S.type}-${new Date().toISOString().slice(0, 10)}`;
   function sizes() {
     const f = $('format').value, s = $('size'), old = s.value;
-    s.innerHTML = f === 'pdf' ? [3, 5, 8, 10, 15, 20, 30, 50, 70, 100, 200].map((c) => `<option value="${c}" ${c === 10 ? 'selected' : ''}>${c} cm</option>`).join('') : f === 'poster' ? [40, 60, 80, 100, 150, 200].map((c) => { const h = (scene || { w: 1, h: 1 }), t = QRPdf.tiles(c * 10, c * 10 * h.h / h.w); return `<option value="${c}">${c} cm · ${t.n} ${lang() === 'it' ? 'fogli' : 'sheets'}</option>`; }).join('') : f === 'svg' ? `<option value="0">${lang() === 'it' ? 'Qualsiasi' : 'Any size'}</option>` : [512, 1024, 2048, 4096, 8192].map((p) => `<option value="${p}" ${p === 1024 ? 'selected' : ''}>${p} px</option>`).join('');
+    s.innerHTML = f === 'pdf' ? [3, 5, 8, 10, 15, 20, 30, 50, 70, 100, 200].map((c) => `<option value="${c}" ${c === 10 ? 'selected' : ''}>${c} cm</option>`).join('') : f === 'poster' ? [40, 60, 80, 100, 150, 200].map((c) => { const h = (scene || { w: 1, h: 1 }), t = QRPdf.tiles(c * 10, c * 10 * h.h / h.w); return `<option value="${c}">${c} cm · ${t.n} ${lang() === 'it' ? 'fogli' : 'sheets'}</option>`; }).join('') : f === 'svg' ? `<option value="0">${lang() === 'it' ? 'Qualsiasi' : 'Any size'}</option>` : [512, 1024, 2048, 4096, 8192, 16384].filter((p) => f !== 'webp' || p <= 8192).map((p) => `<option value="${p}" ${p === 1024 ? 'selected' : ''}>${p} px${p >= 4096 ? ` (${p / 1024}K)` : ''}</option>`).join('');
     s.disabled = f === 'svg'; if ([...s.options].some((o) => o.value === old)) s.value = old;
   }
+  let saving = false;
   async function download() {
-    if (!scene) return;
+    if (!scene || saving) return;
     const f = $('format').value, n = Number($('size').value), s = scene;
     if (lastCheck && lastCheck.score < 2 && !confirm(lang() === 'it' ? 'Il controllo non riesce quasi mai a leggere questo codice. Scaricarlo lo stesso?' : 'The check can hardly ever read this code. Download it anyway?')) return;
+    saving = true; if (n >= 8192) { toast('Creating a very large picture: it can take a few seconds.', 'Sto creando un’immagine molto grande: può volerci qualche secondo.'); await new Promise((r) => setTimeout(r, 60)); }
     try {
       QRExport.save(f === 'pdf' ? await QRPdf.one(s, n) : f === 'poster' ? await QRPdf.poster(s, n) : await QRExport.image(s, f, n), `${stampName()}.${f === 'poster' ? 'poster.pdf' : f}`);
       remember(false); toast(...(f === 'poster' ? ['Poster downloaded: print the sheets at 100%, cut along the marks and join them.', 'Poster scaricato: stampa i fogli al 100%, taglia lungo i segni e uniscili.'] : [`${f.toUpperCase()} file downloaded.`, `File ${f.toUpperCase()} scaricato.`]));
-    } catch { toast('This device cannot create such a large picture. Choose a smaller size, or SVG and PDF, which stay sharp at any size.', 'Questo dispositivo non riesce a creare un’immagine così grande. Scegli una misura più piccola, oppure SVG e PDF, nitidi a ogni grandezza.', true); }
+    } catch { toast('This device cannot create such a large picture. Choose PNG or a smaller size, or SVG and PDF, which stay sharp at any size.', 'Questo dispositivo non riesce a creare un’immagine così grande. Scegli PNG o una misura più piccola, oppure SVG e PDF, nitidi a ogni grandezza.', true); } finally { saving = false; }
   }
   async function copyImage() {
     if (!scene) return;
@@ -387,16 +394,13 @@
 
   // ---- series ----
   const MAX = 300;
-  const asContent = (s) => (/^(www\.\S+|[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?)$/i.test(s) && !/^[\d.]+$/.test(s) ? QRContent.webAddress(s) || s : s);
+  const asContent = QRContent.asContent;
   function batchItems() {
     if (batch.mode === 'numbers') {
       const a = Math.trunc(Number(batch.from)), b = Math.trunc(Number(batch.to)); if (!batch.pattern.includes('{n}') || !isFinite(a) || !isFinite(b) || a < 0 || b < a) return [];
       return Array.from({ length: Math.min(b - a + 1, MAX + 1) }, (_, i) => ({ name: String(a + i), data: asContent(batch.pattern.trim().replaceAll('{n}', String(a + i))) }));
     }
-    return batch.list.split(/\r?\n/).map((l) => l.trim().replace(/^\ufeff/, '')).filter(Boolean).slice(0, MAX + 1).map((l, i) => {
-      const m = l.match(/^([^;\t]*)[;\t](.*)$/), un = (x) => x.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"');
-      return m && m[2].trim() ? { name: un(m[1]) || String(i + 1), data: asContent(un(m[2])) } : { name: String(i + 1), data: asContent(un(l)) };
-    });
+    return QRContent.lines(batch.list, MAX + 1).map((x, i) => ({ name: x.name || String(i + 1), data: x.data }));
   }
   const batchLabel = (n) => (n > MAX ? B(`At most ${MAX} at a time`, `Al massimo ${MAX} per volta`) : n === 0 ? B('Create the codes', 'Crea i codici') : n === 1 ? B('Create 1 code', 'Crea 1 codice') : B(`Create ${n} codes`, `Crea ${n} codici`));
   function batchButton() { const n = batchItems().length, b = $('b-go'); if (b) { b.disabled = !n || n > MAX || batch.busy; $('b-label').innerHTML = batchLabel(n); } }
@@ -465,7 +469,7 @@
     if (d.level) { lock.level = d.level; return renderPanel(); }
     if (d.type) { commit(); S.type = d.type; renderPanel(); return commit(); }
     if (d.set) { const i = d.set.indexOf(':'), k = d.set.slice(0, i), v = d.set.slice(i + 1); setDesign({ [k]: v }); if (k === 'logo' && v === 'text') $('logo-text').focus(); if (k === 'bgMode' && /image|photo/.test(v) && !S.images.bg) $('panel-body').querySelector('[data-file="bg"]').click(); return; }
-    if (d.tpl) { const t = QRTemplates.list.find((x) => x.id === d.tpl); S.design = QRArt.normalize(Object.assign({ frameText: S.design.frameText }, QRTemplates.design(t, lang()))); render(); return commit(); }
+    if (d.tpl) { const t = QRTemplates.list.find((x) => x.id === d.tpl); useTemplate(t); render(); return commit(); }
     if (d.mine) { S.design = QRArt.normalize(store.get('qr-art-styles', [])[d.mine].design); render(); return commit(); }
     if (d.unmine) { const l = store.get('qr-art-styles', []); l.splice(d.unmine, 1); store.set('qr-art-styles', l); return renderPanel(); }
     if (d.pal) { const p = QRTemplates.PALETTES[d.pal]; return setDesign({ c1: p[0], c2: p[1], c3: p[0], bg: p[2], eyeC: null, ballC: null, frameC: p[0] === '#ffe08a' ? p[2] : p[0], bgMode: S.design.bgMode === 'none' ? 'solid' : S.design.bgMode }); }
@@ -486,7 +490,7 @@
   $('panel').addEventListener('change', async (e) => {
     const t = e.target, k = t.dataset.file, file = t.files && t.files[0]; if (!k || !file) return; t.value = '';
     if (k === 'project') return openProject(file);
-    if (k === 'csv') { if (file.size > 2e6) return toast('The file is too large.', 'Il file è troppo grande.', true); batch.list = await file.text(); return renderPanel(); }
+    if (k === 'csv') { if (file.size > 2e6) return toast('The file is too large.', 'Il file è troppo grande.', true); batch.list = await QRExport.readText(file); return renderPanel(); }
     try {
       const p = await loadPicture(file, k === 'logo' ? 600 : 1400, k === 'bg'); S.images = Object.assign({}, S.images, { [k]: p });
       setDesign(k === 'logo' ? { logo: 'image' } : {});
@@ -494,7 +498,27 @@
   });
   $('grade').onclick = () => $('check').scrollIntoView({ block: 'center' });
   $('undo').onclick = undo; $('redo').onclick = redo; $('surprise').onclick = surprise;
-  $('reset').onclick = () => { S.type = 'url'; S.values = {}; S.vault = ''; S.raw = ''; lock.code = lock.made = lock.p = lock.p2 = ''; boardLink(null); S.images = { logo: null, bg: null }; S.design = QRArt.normalize(QRTemplates.design(QRTemplates.list[1], lang())); renderPanel('content'); commit(); };
+  const startOver = () => { S.type = 'url'; S.values = {}; S.vault = ''; S.raw = ''; lock.code = lock.made = lock.p = lock.p2 = ''; boardLink(null); S.images = { logo: null, bg: null }; S.design = QRArt.normalize(QRTemplates.design(QRTemplates.list[1], lang())); renderPanel('content'); commit(); };
+  $('reset').onclick = startOver;
+
+  // ---- right button: our menu instead of the one of the browser (text fields keep theirs, to paste and correct) ----
+  const menu = $('menu'), MENU = { download, copy: copyImage, save: () => remember(true), board: toBoard, undo, redo, surprise, fresh: startOver, project: exportProject, fix: improve };
+  const closeMenu = () => { menu.hidden = true; };
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('textarea, input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=file])')) return;
+    e.preventDefault(); if (e.target.closest('#menu')) return;
+    const row = (k, i, en, it, off, key = '') => `<button type="button" data-m="${k}" ${off ? 'disabled' : ''}>${ic(i)}${B(en, it)}<kbd>${key}</kbd></button>`, no = !scene;
+    menu.innerHTML = row('download', 'download', 'Download', 'Scarica', no) + row('copy', 'copy', 'Copy the picture', 'Copia l’immagine', no) + row('save', 'floppy-disk', 'Save in this browser', 'Salva in questo browser', no) + row('board', 'diagram-project', fromBoard ? 'Update the board' : 'Put it on the board', fromBoard ? 'Aggiorna la tavola' : 'Metti sulla tavola', no)
+      + '<hr>' + row('undo', 'rotate-left', 'Undo', 'Annulla', past.length < 2, 'Ctrl Z') + row('redo', 'rotate-right', 'Redo', 'Ripeti', !future.length, 'Ctrl Y') + row('surprise', 'wand-magic-sparkles', 'Random look', 'Grafica a caso') + '<hr>' + row('project', 'file-arrow-down', 'Save the project as a file', 'Salva il progetto in un file') + row('fresh', 'plus', 'New code', 'Nuovo codice');
+    menu.hidden = false; const r = menu.getBoundingClientRect(); menu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - r.width - 8)) + 'px'; menu.style.top = Math.max(8, Math.min(e.clientY, innerHeight - r.height - 8)) + 'px';
+    const f = menu.querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+  });
+  menu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; closeMenu(); MENU[b.dataset.m](); });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#menu')) closeMenu(); }, true);
+  document.addEventListener('keydown', (e) => {
+    if (menu.hidden) return; if (e.key === 'Escape' || e.key === 'Tab') return closeMenu();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const l = [...menu.querySelectorAll('button:not(:disabled)')], i = l.indexOf(document.activeElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); }
+  });
   $('download').onclick = download; $('copy').onclick = copyImage; $('save').onclick = () => remember(true); $('share').onclick = share;
   $('format').onchange = sizes; $('to-board').onclick = toBoard;
   if (!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }))) $('share').hidden = true;
@@ -510,8 +534,8 @@
   const tpl = QRTemplates.list.find((t) => t.id === q.get('t'));
   if (vq) { put({ vault: vq }); try { const d = JSON.parse(sessionStorage.getItem('qr-protect-design')); if (d) S.design = QRArt.normalize(d); } catch { /* no design */ } }
   else if (text) { const s = text.slice(0, 6000), url = /^https?:\/\/\S+$/i.test(s.trim()); put({ type: url ? 'url' : 'text', values: url ? { url: s.trim() } : { text: s } }); }
-  else if (!tpl) try { const d = JSON.parse(sessionStorage.getItem('qr-art-draft')); if (d) { put({ type: d.type, values: (d.values || {})[d.type], vault: d.vault, data: d.raw, design: Object.assign({}, d.design, d.design && d.design.logo === 'image' ? { logo: 'none' } : {}) }); } } catch { /* no draft */ }
-  if (tpl) S.design = QRArt.normalize(QRTemplates.design(tpl, lang()));
+  else try { const d = JSON.parse(sessionStorage.getItem('qr-art-draft')); if (d) { put({ type: d.type, values: (d.values || {})[d.type], vault: d.vault, data: d.raw, design: Object.assign({}, d.design, d.design && d.design.logo === 'image' ? { logo: 'none' } : {}) }); } } catch { /* no draft */ }
+  if (tpl) useTemplate(tpl);
   if (location.hash || location.search) window.history.replaceState(null, '', location.pathname);
   try { boardLink(q.has('new') ? null : JSON.parse(sessionStorage.getItem('qr-art-edit'))); } catch { boardLink(null); }
   sizes(); renderPanel(vq ? 'templates' : 'content'); render(); commit();

@@ -30,9 +30,14 @@
 
   function design(t, lang) { var d = Object.assign({}, t.design); if (Array.isArray(d.frameText)) d.frameText = d.frameText[lang === 'it' ? 1 : 0]; return d; }
 
+  // The texts that come with the templates: anything else was written by the person and must be kept.
+  var STOCK = ['', 'QR', 'SCAN ME', 'INQUADRAMI'];
+  T.forEach(function (t) { STOCK = STOCK.concat(t.design.frameText || []); });
+  function own(text) { return STOCK.indexOf(String(text || '').trim()) < 0; }
+
   // Colour pairs: [ink, second colour, background]
   var PALETTES = [['#0b1220', '#1f5eff', '#ffffff'], ['#000000', '#444444', '#ffffff'], ['#143a8c', '#0a7f8f', '#f3f8ff'], ['#1e5b3a', '#4b7f1a', '#f2f7ec'], ['#8f3a1f', '#b3321f', '#fbf1e7'], ['#6a2fb5', '#c4315a', '#ffffff'],
     ['#c21e4b', '#8a1c7c', '#fff5f7'], ['#4a2c1a', '#8a5a2b', '#fdf6ec'], ['#6b4300', '#9a3b00', '#fff4cf'], ['#0f4c5c', '#5f0f40', '#f5fbfc'], ['#22223b', '#c9184a', '#f6f5fb'], ['#ffe08a', '#ffffff', '#101a3a']];
 
-  root.QRTemplates = { list: T, design: design, PALETTES: PALETTES };
+  root.QRTemplates = { list: T, design: design, own: own, PALETTES: PALETTES };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

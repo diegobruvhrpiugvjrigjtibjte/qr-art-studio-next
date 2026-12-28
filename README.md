@@ -24,7 +24,7 @@ it also makes **Vault QR** codes: QR codes whose content opens only with a passw
 - **Passwords in the studio**: encrypt any content and keep the whole design, with three security levels
 - **Board**: arrange codes, nodes, texts and pictures on sheets of any size, join them with arrows, draw interference waves around them, keep many projects with up to 40 sheets each, `.qrboard` files
 - **Print check** on the board: finds codes that are too small, covered, off the sheet or hard to read
-- PNG up to 8192 pixels, JPG, WebP, SVG and vector PDF up to 2 metres wide, also split over A4 sheets
+- PNG and JPG up to 16K (16384 pixels), WebP, SVG and vector PDF up to 2 metres wide, also split over A4 sheets
 - Clear limits, with counters: 2953 bytes for a whole code, 2000 bytes for protected content, passwords from 10 to 128 characters
 - Undo and redo, saved codes, `.qrart` project files to go on working later
 - Vault QR: content protected with a password, also as a `.vaultqr` file

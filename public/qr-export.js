@@ -10,8 +10,37 @@
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
+  // ---- very large PNG (up to 16K), written in strips: one 16384 x 16384 picture would need 1 GB of memory ----
+  const STRIP = 1 << 24; // pixels in memory at a time: the largest canvas that phones accept too
+  async function bigPng(scene, w, h) {
+    const rows = Math.max(1, Math.min(h, Math.floor(STRIP / w))), k = w / scene.w, line = w * 4;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = rows; const x = cv.getContext('2d', { willReadFrequently: true }); if (!x) throw new Error('canvas');
+    const chunk = (type, data) => { const b = new Uint8Array(12 + data.length), v = new DataView(b.buffer); v.setUint32(0, data.length); b.set(enc.encode(type), 4); b.set(data, 8); v.setUint32(8 + data.length, crc32(b.subarray(4, 8 + data.length))); return b; };
+    const head = new Uint8Array(13), hv = new DataView(head.buffer); hv.setUint32(0, w); hv.setUint32(4, h); head[8] = 8; head[9] = 6; // 8 bits, RGBA
+    const parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head)], pack = new CompressionStream('deflate'), out = pack.writable.getWriter(), inp = pack.readable.getReader();
+    const reading = (async () => { for (;;) { const { done, value } = await inp.read(); if (done) return; parts.push(chunk('IDAT', value)); } })();
+    const writing = (async () => {
+      let above = new Uint8Array(line);
+      for (let y = 0; y < h; y += rows) {
+        const n = Math.min(rows, h - y); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, rows); x.translate(0, -y); root.QRArt.draw(scene, x, k);
+        const px = x.getImageData(0, 0, w, n).data, raw = new Uint8Array((line + 1) * n);
+        for (let r = 0; r < n; r++) { // each row is written as the difference from the one above: equal rows become zeros
+          const row = px.subarray(r * line, (r + 1) * line), at = r * (line + 1); raw[at] = 2;
+          for (let i = 0; i < line; i++) raw[at + 1 + i] = row[i] - above[i];
+          above = row;
+        }
+        above = above.slice(); await out.ready; await out.write(raw); await new Promise((f) => setTimeout(f, 0)); // the page stays alive
+      }
+      await out.close();
+    })();
+    try { await Promise.all([reading, writing]); } finally { cv.width = cv.height = 1; }
+    parts.push(chunk('IEND', new Uint8Array(0))); return new Blob(parts, { type: 'image/png' });
+  }
+
   async function image(scene, format, px, flat) {
     if (format === 'svg') return new Blob([root.QRArt.toSVG(scene, { width: 1000 })], { type: 'image/svg+xml' });
+    const w = Math.round(px), h = Math.round(scene.h * px / scene.w);
+    if (format === 'png' && w * h > STRIP && typeof CompressionStream === 'function') return bigPng(scene, w, h);
     if (format === 'jpg') return blobOf(root.QRArt.toCanvas(scene, px, flat || '#ffffff'), 'image/jpeg', 0.95);
     return blobOf(root.QRArt.toCanvas(scene, px), format === 'webp' ? 'image/webp' : 'image/png', 0.95);
   }
@@ -35,6 +64,13 @@
     if (!isPicture(src)) return Promise.resolve(null);
     const at = src.indexOf(','), bin = atob(src.slice(at + 1)), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
     return loadPicture(new Blob([b], { type: src.slice(5, src.indexOf(';')) }), max, jpeg);
+  }
+
+  // Lists saved by Excel are often not UTF-8: without this the accents would be lost.
+  async function readText(file) {
+    const b = new Uint8Array(await file.arrayBuffer());
+    if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); }
   }
 
   // ---- ZIP without compression (pictures are already compressed) ----
@@ -61,5 +97,5 @@
     return new Blob([...out, ...dir, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
 
-  root.QRExport = { save, image, loadPicture, fromData, isPicture, zip, crc32 };
+  root.QRExport = { save, image, loadPicture, fromData, isPicture, readText, zip, crc32 };
 }(globalThis));

@@ -13,9 +13,9 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
-<link rel="stylesheet" href="/vs-kit.css?v=4">
-<link rel="stylesheet" href="/qr.css?v=4">
-<link rel="stylesheet" href="studio.css?v=4">
+<link rel="stylesheet" href="/vs-kit.css?v=5">
+<link rel="stylesheet" href="/qr.css?v=5">
+<link rel="stylesheet" href="studio.css?v=5">
 </head>
 <body class="app">
 <header class="vs-top"><div class="vs-top__in">
@@ -35,7 +35,7 @@
     <div class="stage__top">
       <button type="button" id="undo" class="tool" data-en-title="Undo" data-it-title="Annulla" data-en-aria-label="Undo" data-it-aria-label="Annulla"><i data-ic="rotate-left"></i></button><button type="button" id="redo" class="tool" data-en-title="Redo" data-it-title="Ripeti" data-en-aria-label="Redo" data-it-aria-label="Ripeti"><i data-ic="rotate-right"></i></button>
       <span class="stage__facts" id="facts"></span><button type="button" class="grade" id="grade"></button>
-      <button type="button" id="to-board" class="tool" data-needs disabled></button>
+      <button type="button" id="to-board" data-en-aria-label="Board" data-it-aria-label="Tavola" class="tool" data-needs disabled></button>
       <button type="button" id="surprise" class="tool" data-en-title="Surprise me" data-it-title="Sorprendimi" data-en-aria-label="Surprise me" data-it-aria-label="Sorprendimi"><i data-ic="shuffle"></i><span class="en">Surprise me</span><span class="it">Sorprendimi</span></button><button type="button" id="reset" class="tool" data-en-title="Start over" data-it-title="Ricomincia" data-en-aria-label="Start over" data-it-aria-label="Ricomincia"><i data-ic="arrows-rotate"></i></button>
     </div>
     <div class="stage__view"><div id="canvas-box"><canvas id="qr" role="img" data-en-aria-label="Preview of the QR code" data-it-aria-label="Anteprima del QR code"></canvas>
@@ -55,17 +55,18 @@
   </section>
   <div id="toast" class="toast" role="status"></div>
 </main>
-<script src="/vs-kit.js?v=4"></script>
-<script src="/vendor/qrcode-generator.js?v=4"></script>
-<script src="/icons.js?v=4"></script>
-<script src="/qr-engine.js?v=4"></script>
-<script src="/qr-templates.js?v=4"></script>
-<script src="/qr-content.js?v=4"></script>
-<script src="/qr-export.js?v=4"></script>
-<script src="/qr-pdf.js?v=4"></script>
-<script src="/qr-store.js?v=4"></script>
-<script src="/vault-qr.js?v=4"></script>
-<script src="/create/check.js?v=4"></script>
-<script src="/create/studio.js?v=4"></script>
+<div id="menu" class="menu" hidden></div>
+<script src="/vs-kit.js?v=5"></script>
+<script src="/vendor/qrcode-generator.js?v=5"></script>
+<script src="/icons.js?v=5"></script>
+<script src="/qr-engine.js?v=5"></script>
+<script src="/qr-templates.js?v=5"></script>
+<script src="/qr-content.js?v=5"></script>
+<script src="/qr-export.js?v=5"></script>
+<script src="/qr-pdf.js?v=5"></script>
+<script src="/qr-store.js?v=5"></script>
+<script src="/vault-qr.js?v=5"></script>
+<script src="/create/check.js?v=5"></script>
+<script src="/create/studio.js?v=5"></script>
 </body>
 </html>

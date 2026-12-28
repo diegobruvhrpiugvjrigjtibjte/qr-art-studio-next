@@ -24,7 +24,7 @@ versione 2.0 crea anche i **Vault QR**: QR code il cui contenuto si apre solo co
 - **Password dentro lo studio**: cifri qualsiasi contenuto e tieni tutta la grafica, con tre livelli di sicurezza
 - **Tavola**: disponi codici, nodi, testi e immagini su fogli di ogni misura, uniscili con le frecce, disegna onde di interferenza attorno, tieni molti progetti fino a 40 fogli ognuno, file `.qrboard`
 - **Controllo di stampa** sulla tavola: trova i codici troppo piccoli, coperti, fuori dal foglio o difficili da leggere
-- PNG fino a 8192 pixel, JPG, WebP, SVG e PDF vettoriale largo fino a 2 metri, anche diviso su fogli A4
+- PNG e JPG fino a 16K (16384 pixel), WebP, SVG e PDF vettoriale largo fino a 2 metri, anche diviso su fogli A4
 - Limiti chiari, con i contatori: 2953 byte per un codice intero, 2000 byte per il contenuto protetto, password da 10 a 128 caratteri
 - Annulla e ripeti, codici salvati, progetti `.qrart` per riprendere il lavoro
 - Vault QR: contenuto protetto da password, anche come file `.vaultqr`
