@@ -1,6 +1,6 @@
 // node --test tests/qr-board.test.mjs   (board, limits, password levels and PDF shapes of QR Art Studio)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), process.env.QR_SITE || '../../qr-art-studio');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), process.env.QR_SITE || '../public');
 ['vendor/qrcode-generator.js', 'vendor/argon2.umd.min.js', 'icons.js', 'qr-engine.js', 'qr-content.js', 'qr-export.js', 'qr-pdf.js', 'vault-qr.js', 'board/scene.js'].forEach((f) => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const { QRBoard: Q, QRContent: C, QRPdf, QRArt, VaultQR: V } = globalThis, none = () => null;
 
