@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.0.0 — 2026-12-28
+
+- Passwords inside the studio: any content can be encrypted while keeping the design. Three security levels
+  (3, 6 or 10 passes of Argon2id), generated passwords, content up to 2000 bytes. Every new code is opened again
+  before it is handed over. Encryption runs in a worker that is closed afterwards.
+- New board (`/board/`): codes, nodes, texts and pictures on sheets of any size, with links, interference waves,
+  snapping, alignment, layers, lists of up to 500 codes, several projects saved in the browser and `.qrboard` files.
+- Print check for every code of a board.
+- Vector PDF up to 2 metres, posters split over A4 sheets, PNG up to 8192 pixels.
+- Limits and counters for every field; content that is too long is refused, never cut.
+- Sturdier codes: alignment marks stay solid with every style, corner shapes are softer and a logo can no longer hide
+  more than the error correction can rebuild. *Improve* now also repairs dense protected codes.
+- Guide and privacy pages in English and Italian; strict Content Security Policy.
+
 ## 3.0.0 — 2026-12-28
 
 - Separate pages: introduction (`/`), studio (`/create/`), password-protected codes (`/protect/`), opening
@@ -11,7 +25,6 @@
 - SVG, PDF and JPG besides PNG and WebP.
 - The File and Media kinds of content became Link: they only held an address.
 - No more files loaded from cdnjs: every library is served from the site.
-
 - License: from the MIT License to the PolyForm Noncommercial License 1.0.0 with additional permissions
   (PERMISSIONS.md) and a commercial license (COMMERCIAL.md). The site stays free for everyone, also for work.
   Version 2.0.0 and earlier keep the MIT License.

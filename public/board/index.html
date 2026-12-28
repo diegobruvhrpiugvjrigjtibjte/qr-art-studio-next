@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-lang="en" data-en-doctitle="Board – QR Art Studio" data-it-doctitle="Tavola – QR Art Studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board – QR Art Studio</title>
+<meta name="description" content="Free board for QR codes: arrange them on sheets, connect them with arrows, print them at real size.">
+<link rel="canonical" href="https://qr-art-studio.vaultsemplice.com/board/">
+<meta property="og:title" content="Board – QR Art Studio">
+<meta property="og:description" content="Free board for QR codes: arrange them on sheets, connect them with arrows, print them at real size.">
+<meta property="og:url" content="https://qr-art-studio.vaultsemplice.com/board/">
+<meta property="og:image" content="https://qr-art-studio.vaultsemplice.com/og.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
+<link rel="stylesheet" href="/vs-kit.css?v=4">
+<link rel="stylesheet" href="/qr.css?v=4">
+<link rel="stylesheet" href="board.css?v=4">
+</head>
+<body class="app">
+<header class="vs-top"><div class="vs-top__in">
+  <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
+  <nav class="vs-nav" aria-label="QR Art Studio"><a href="/create/"><span class="en">Create</span><span class="it">Crea</span></a><a href="/board/" aria-current=page><span class="en">Board</span><span class="it">Tavola</span></a><a href="/protect/"><span class="en">Protect</span><span class="it">Proteggi</span></a><a href="/open/"><span class="en">Open</span><span class="it">Apri</span></a><a href="/guide/"><span class="en">Guide</span><span class="it">Guida</span></a></nav>
+  <div class="vs-top__actions">
+    <label class="vs-pref"><select data-vs-theme></select></label>
+    <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
+    <button class="vs-menu-btn" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div></header>
+<main class="bd">
+  <h1 class="sr"><span class="en">QR code board</span><span class="it">Tavola dei QR code</span></h1>
+  <div class="bar">
+    <button type="button" class="tool" data-do="projects" data-en-title="Projects" data-it-title="Progetti" data-en-aria-label="Projects" data-it-aria-label="Progetti"><i data-ic="folder-open"></i><span class="lbl"><span class="en">Projects</span><span class="it">Progetti</span></span></button>
+    <input class="bar__name" id="name" maxlength="80" autocomplete="off" spellcheck="false" data-en-aria-label="Name of the board" data-it-aria-label="Nome della tavola" data-en-placeholder="Untitled board" data-it-placeholder="Tavola senza nome">
+    <span class="saved" id="saved" role="status"></span><span class="bar__gap"></span>
+    <button type="button" class="tool" id="undo" data-do="undo" data-en-title="Undo" data-it-title="Annulla" data-en-aria-label="Undo" data-it-aria-label="Annulla"><i data-ic="rotate-left"></i></button><button type="button" class="tool" id="redo" data-do="redo" data-en-title="Redo" data-it-title="Ripeti" data-en-aria-label="Redo" data-it-aria-label="Ripeti"><i data-ic="rotate-right"></i></button>
+    <button type="button" class="tool" id="snap" data-do="snap" aria-pressed="true" data-en-title="Snap to grid and items" data-it-title="Aggancia a griglia ed elementi" data-en-aria-label="Snap to grid and items" data-it-aria-label="Aggancia a griglia ed elementi"><i data-ic="magnet"></i></button>
+    <button type="button" class="tool" id="help" data-do="help" data-en-title="Mouse and keyboard" data-it-title="Mouse e tastiera" data-en-aria-label="Mouse and keyboard" data-it-aria-label="Mouse e tastiera"><i data-ic="keyboard"></i></button>
+    <button type="button" class="tool" data-do="check" data-en-title="Print check" data-it-title="Controllo di stampa" data-en-aria-label="Print check" data-it-aria-label="Controllo di stampa"><i data-ic="circle-check"></i><span class="lbl"><span class="en">Check</span><span class="it">Controlla</span></span></button>
+    <button type="button" class="btn btn--primary" data-do="export"><i data-ic="download"></i><span class="en">Export</span><span class="it">Esporta</span></button>
+  </div>
+  <nav class="rail" data-en-aria-label="Tools" data-it-aria-label="Strumenti">
+    <button type="button" data-tool="select" ><i data-ic="arrow-pointer"></i><span><span class="en">Select</span><span class="it">Seleziona</span></span></button>
+    <button type="button" data-tool="hand" ><i data-ic="hand"></i><span><span class="en">Move view</span><span class="it">Sposta vista</span></span></button>
+    <button type="button" data-tool="link" ><i data-ic="diagram-project"></i><span><span class="en">Connect</span><span class="it">Collega</span></span></button>
+    <hr>
+    <button type="button" data-do="add-qr" ><i data-ic="qrcode"></i><span><span class="en">QR code</span><span class="it">QR code</span></span></button>
+    <button type="button" data-do="add-node" ><i data-ic="note-sticky"></i><span><span class="en">Node</span><span class="it">Nodo</span></span></button>
+    <button type="button" data-do="add-text" ><i data-ic="font"></i><span><span class="en">Text</span><span class="it">Testo</span></span></button>
+    <button type="button" data-do="add-image" ><i data-ic="image"></i><span><span class="en">Picture</span><span class="it">Immagine</span></span></button>
+    <button type="button" data-do="add-list" ><i data-ic="list"></i><span><span class="en">From list</span><span class="it">Da elenco</span></span></button>
+    <button type="button" data-do="insp" id="insp-btn" ><i data-ic="pen"></i><span><span class="en">Edit</span><span class="it">Modifica</span></span></button>
+  </nav>
+  <div class="view">
+    <svg id="svg" role="application" tabindex="-1" data-en-aria-label="Board" data-it-aria-label="Tavola">
+      <defs>
+        <pattern id="grid" patternUnits="userSpaceOnUse" width="5" height="5"><path id="grid-mark" d="M0 0h0" fill="none"/></pattern>
+        <pattern id="checks-bg" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0 0h6v6H0z" fill="#fff"/><path d="M0 0h3v3H0zM3 3h3v3H3z" fill="#e6eaf0"/></pattern>
+      </defs>
+      <rect id="grid-rect" width="100%" height="100%" fill="url(#grid)"/>
+      <g id="under"><rect id="paper" width="1" height="1"/></g>
+      <rect id="grid-top" width="1" height="1" fill="url(#grid)"/>
+      <g id="world"><g id="waves"></g><g id="links"></g><g id="items"></g></g>
+      <g id="over"></g>
+    </svg>
+    <div class="hello" id="hello" hidden><b><span class="en">Put your first QR code here</span><span class="it">Metti qui il tuo primo QR code</span></b><p><span class="en">Then drag it where you want, connect it to others and add texts and pictures.</span><span class="it">Poi trascinalo dove vuoi, collegalo ad altri e aggiungi testi e immagini.</span></p><button type="button" class="btn btn--primary" data-do="add-qr"><i data-ic="qrcode"></i><span class="en">Add a QR code</span><span class="it">Aggiungi un QR code</span></button></div>
+    <div class="zoom"><button type="button" data-do="zoom-out" data-en-title="Zoom out" data-it-title="Riduci" data-en-aria-label="Zoom out" data-it-aria-label="Riduci"><i data-ic="minus"></i></button><button type="button" id="zoom" data-do="fit" data-en-title="See the whole sheet" data-it-title="Vedi tutto il foglio" data-en-aria-label="See the whole sheet" data-it-aria-label="Vedi tutto il foglio">100%</button><button type="button" data-do="zoom-in" data-en-title="Zoom in" data-it-title="Ingrandisci" data-en-aria-label="Zoom in" data-it-aria-label="Ingrandisci"><i data-ic="plus"></i></button></div>
+  </div>
+  <aside class="insp" id="insp" data-en-aria-label="Properties" data-it-aria-label="Proprietà"></aside>
+  <button type="button" class="x insp-x" data-do="insp" data-en-aria-label="Close" data-it-aria-label="Chiudi"><i data-ic="xmark"></i></button>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="menu" class="menu" hidden></div>
+  <input type="file" id="pic" accept="image/*" hidden>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="/vs-kit.js?v=4"></script>
+<script src="/vendor/qrcode-generator.js?v=4"></script>
+<script src="/icons.js?v=4"></script>
+<script src="/qr-engine.js?v=4"></script>
+<script src="/qr-templates.js?v=4"></script>
+<script src="/qr-content.js?v=4"></script>
+<script src="/qr-export.js?v=4"></script>
+<script src="/qr-pdf.js?v=4"></script>
+<script src="/qr-store.js?v=4"></script>
+<script src="/vault-qr.js?v=4"></script>
+<script src="/create/check.js?v=4"></script>
+<script src="/board/scene.js?v=4"></script>
+<script src="/board/board.js?v=4"></script>
+</body>
+</html>

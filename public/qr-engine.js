@@ -100,7 +100,7 @@
         var p = r * 0.5;
         return circ(cx - p, cy - p, p) + circ(cx + p, cy - p, p) + circ(cx - p, cy + p, p) + circ(cx + p, cy + p, p) + rr(cx - p, cy - p, 2 * p, 2 * p, 0);
       }
-      case 'plus': { var t = r * 0.52; return poly([[cx - t, cy - r], [cx + t, cy - r], [cx + t, cy - t], [cx + r, cy - t], [cx + r, cy + t], [cx + t, cy + t], [cx + t, cy + r], [cx - t, cy + r], [cx - t, cy + t], [cx - r, cy + t], [cx - r, cy - t], [cx - t, cy - t]]); }
+      case 'plus': { var t = r * 0.62; return poly([[cx - t, cy - r], [cx + t, cy - r], [cx + t, cy - t], [cx + r, cy - t], [cx + r, cy + t], [cx + t, cy + t], [cx + t, cy + r], [cx - t, cy + r], [cx - t, cy + t], [cx - r, cy + t], [cx - r, cy - t], [cx - t, cy - t]]); }
       default: return rr(cx - r, cy - r, 2 * r, 2 * r, 0);
     }
   }
@@ -123,7 +123,7 @@
         if (style === 'fluid') return rr(x, y, u, u, [n || w ? 0 : h, n || e ? 0 : h, b || e ? 0 : h, b || w ? 0 : h]);
         return rr(x, y, u, u, [n || w ? 0 : h, 0, b || e ? 0 : h, 0]);
       }
-      default: return shape(style, cx, cy, s / 2);
+      default: return shape(style, cx, cy, s / 2 * ({ diamond: 1.16, star: 1.16, sparkle: 1.12, heart: 1.06 }[style] || 1));
     }
   }
   // Inner fillets: a light cell surrounded by three joined dark cells gets a rounded corner.
@@ -143,7 +143,7 @@
   // One finder pattern: {ring, ball} as paths (ring uses the even-odd rule).
   function eyePaths(ringStyle, ballStyle, pos, x, y, u) {
     var S = 7 * u, ring = '', ball = '', cx = x + S / 2, cy = y + S / 2, i, r;
-    var R = { square: [0, 0, 0], soft: [1, 1, 1], rounded: [2.2, 2.2, 2.2], circle: [3.5, 3.5, 3.5], drop: [3.5, 0, 3.5], petal: [0, 3.5, 3.5], leaf: [0, 0, 3.5] }[ringStyle];
+    var R = { square: [0, 0, 0], soft: [1, 1, 1], rounded: [2.2, 2.2, 2.2], circle: [3.5, 3.5, 3.5], drop: [2.4, 0.3, 2.4], petal: [0.3, 2.4, 2.4], leaf: [0.3, 0.3, 2.4] }[ringStyle];
     if (R) {
       var out = roles(pos, R[0] * u, R[1] * u, R[2] * u);
       ring = rr(x, y, S, S, out) + rr(x + u, y + u, 5 * u, 5 * u, out.map(function (v) { return Math.max(0, v - u); }));
@@ -156,16 +156,16 @@
         if (i > 0 && i < 6) [[0, i], [6, i]].forEach(function (p) { ring += circ(x + (p[0] + 0.5) * u, y + (p[1] + 0.5) * u, u * 0.56); });
       }
     } else { // gaps: four rounded bars
-      ring = rr(x + u * 0.62, y, S - u * 1.24, u, u / 2) + rr(x + u * 0.62, y + 6 * u, S - u * 1.24, u, u / 2) + rr(x, y + u * 0.62, u, S - u * 1.24, u / 2) + rr(x + 6 * u, y + u * 0.62, u, S - u * 1.24, u / 2);
+      ring = rr(x + u * 0.35, y, S - u * 0.7, u, u / 2) + rr(x + u * 0.35, y + 6 * u, S - u * 0.7, u, u / 2) + rr(x, y + u * 0.35, u, S - u * 0.7, u / 2) + rr(x + 6 * u, y + u * 0.35, u, S - u * 0.7, u / 2);
     }
     var bx = x + 2 * u, by = y + 2 * u, B = 3 * u;
     if (ballStyle === 'square') ball = rr(bx, by, B, B, 0);
     else if (ballStyle === 'rounded') ball = rr(bx, by, B, B, u * 0.9);
-    else if (ballStyle === 'drop') ball = rr(bx, by, B, B, roles(pos, 1.5 * u, 0, 1.5 * u));
-    else if (ballStyle === 'leaf') ball = rr(bx, by, B, B, roles(pos, 0, 0, 1.5 * u));
-    else if (ballStyle === 'grid') { for (r = 0; r < 3; r++) for (i = 0; i < 3; i++) ball += circ(bx + (i + 0.5) * u, by + (r + 0.5) * u, u * 0.57); }
-    else if (ballStyle === 'bars') { for (i = 0; i < 3; i++) ball += rr(bx + (i + 0.04) * u, by, u * 0.92, B, u * 0.46); }
-    else ball = shape(ballStyle, cx, cy, B / 2 * (ballStyle === 'diamond' || ballStyle === 'star' || ballStyle === 'heart' ? 1.2 : 1));
+    else if (ballStyle === 'drop') ball = rr(bx, by, B, B, roles(pos, 1.2 * u, 0, 1.2 * u));
+    else if (ballStyle === 'leaf') ball = rr(bx, by, B, B, roles(pos, 0, 0, 1 * u));
+    else if (ballStyle === 'grid') { for (r = 0; r < 3; r++) for (i = 0; i < 3; i++) ball += circ(bx + (i + 0.5) * u, by + (r + 0.5) * u, u * 0.57); ball += rr(bx + u * 0.35, by + u * 0.35, u * 2.3, u * 2.3, 0); }
+    else if (ballStyle === 'bars') { for (i = 0; i < 3; i++) ball += rr(bx + (i + 0.04) * u, by, u * 0.92, B, u * 0.46); ball += rr(bx + u * 0.4, by + u * 0.7, u * 2.2, u * 1.6, 0); }
+    else ball = shape(ballStyle, cx, cy, B / 2 * (ballStyle === 'star' || ballStyle === 'heart' ? 1.2 : ballStyle === 'diamond' ? 1.14 : 1)) + (ballStyle === 'diamond' ? rr(cx - u * 1.22, cy - u * 1.22, u * 2.44, u * 2.44, u * 0.5) : '');
     return { ring: ring, ball: ball };
   }
 
@@ -311,13 +311,17 @@
     var u = card.s / side, ox = card.x + (card.s - n * u) / 2, oy = card.y + (card.s - n * u) / 2, qs = n * u;
     var isEye = function (r, c) { return (r < 7 && (c < 7 || c >= n - 7)) || (r >= n - 7 && c < 7); };
     var hole = 0, mid = n / 2;
-    if (D.logo !== 'none') hole = n * D.logoSize / 200;
+    if (D.logo !== 'none') hole = n * Math.min(D.logoSize, { L: 13, M: 20 }[enc.level] || 99) / 200; // a logo may only hide what the correction can rebuild
     var inHole = function (r, c) {
       if (!hole) return false;
       var dy = Math.abs(r + 0.5 - mid), dx = Math.abs(c + 0.5 - mid);
       return D.logoPlate === 'square' ? dx < hole + 0.35 && dy < hole + 0.35 : Math.hypot(dx, dy) < hole + 0.55;
     };
+    // The small alignment marks stay solid with every style: readers lean on them to straighten the picture.
+    var marks = {}, solid = !photo && D.mod !== 'square';
+    if (solid) alignment(n).forEach(function (p) { if (!hole || !(inHole(p[0], p[1]) || inHole(p[0] - 2, p[1] - 2) || inHole(p[0] + 2, p[1] + 2) || inHole(p[0] - 2, p[1] + 2) || inHole(p[0] + 2, p[1] - 2))) for (var i = -2; i <= 2; i++) for (var j = -2; j <= 2; j++) marks[(p[0] + i) + ',' + (p[1] + j)] = 1; });
     var on = function (r, c) {
+      if (marks[r + ',' + c]) return false;
       if (r >= 0 && c >= 0 && r < n && c < n) return qr.isDark(r, c) && !isEye(r, c) && !inHole(r, c);
       if (!round || (r >= -1 && c >= -1 && r <= n && c <= n)) return false;
       return Math.hypot(r + 0.5 - mid, c + 0.5 - mid) < ring - 0.5 && hash(r, c, 7) < 0.48;
@@ -365,6 +369,8 @@
         else if (D.mod === 'fluid' && !inHole(r, c)) add(filletPath(r, c, ox + c * u, oy + r * u, u, on), r, c);
       }
     }
+    var markD = ''; if (solid) alignment(n).forEach(function (p) { if (!marks[p[0] + ',' + p[1]]) return; var x = ox + (p[1] - 2) * u, y = oy + (p[0] - 2) * u; markD += rr(x, y, 5 * u, 5 * u, 1.2 * u) + rr(x + u, y + u, 3 * u, 3 * u, 0.4 * u) + rr(x + 2 * u, y + 2 * u, u, u, 0.35 * u); });
+    if (markD) nodes.push({ t: 'path', d: markD, fill: main, rule: 'evenodd' });
     buckets.forEach(function (d, i) { if (d) nodes.push({ t: 'path', d: d, fill: D.mode === 'multi' ? colors[i] : main }); });
 
     // ---- corners ----
@@ -420,16 +426,19 @@
       return g;
     };
     ctx.save(); ctx.scale(scale, scale);
-    scene.nodes.forEach(function (o) {
+    var each = function (o) {
       ctx.save();
       if (o.op != null) ctx.globalAlpha = o.op;
       if (o.m) ctx.transform.apply(ctx, o.m);
-      if (o.t === 'path') {
+      if (o.t === 'group') {
+        if (o.clip) ctx.clip(new Path2D(o.clip));
+        o.nodes.forEach(each);
+      } else if (o.t === 'path') {
         var p = new Path2D(o.d);
         if (o.fill) { ctx.fillStyle = paint(o.fill); ctx.fill(p, o.rule || 'nonzero'); }
-        if (o.stroke) { ctx.strokeStyle = paint(o.stroke); ctx.lineWidth = o.sw; if (o.cap) ctx.lineCap = 'round'; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(p); }
+        if (o.stroke) { ctx.strokeStyle = paint(o.stroke); ctx.lineWidth = o.sw; if (o.cap) ctx.lineCap = ctx.lineJoin = 'round'; if (o.dash) ctx.setLineDash(o.dash); ctx.stroke(p); }
       } else if (o.t === 'text') {
-        ctx.font = WEIGHT[o.font] + ' ' + o.size + 'px ' + FONTS[o.font]; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = o.fill; ctx.fillText(o.text, o.x, o.y);
+        ctx.font = WEIGHT[o.font] + ' ' + o.size + 'px ' + FONTS[o.font]; ctx.textAlign = o.align || 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = o.fill; ctx.fillText(o.text, o.x, o.y);
       } else if (o.t === 'image' && o.img && o.img.el) {
         if (o.clip) ctx.clip(new Path2D(o.clip));
         ctx.imageSmoothingQuality = 'high';
@@ -437,7 +446,8 @@
         ctx.drawImage(o.img.el, (o.img.w - sw) / 2, (o.img.h - sh) / 2, sw, sh, o.x, o.y, o.w, o.h);
       }
       ctx.restore();
-    });
+    };
+    scene.nodes.forEach(each);
     ctx.restore();
   }
   // New canvas `px` wide; `flat` paints a colour underneath (JPG and PDF have no transparency).
@@ -463,18 +473,23 @@
         : '<linearGradient id="' + name + '" gradientUnits="userSpaceOnUse" x1="' + f(p.x1) + '" y1="' + f(p.y1) + '" x2="' + f(p.x2) + '" y2="' + f(p.y2) + '">' + stops + '</linearGradient>';
       return 'url(#' + name + ')';
     };
-    scene.nodes.forEach(function (o) {
+    var each = function (o) {
       var a = (o.op != null ? ' opacity="' + f(o.op) + '"' : '') + (o.m ? ' transform="matrix(' + o.m.map(function (v) { return Math.round(v * 1e5) / 1e5; }).join(' ') + ')"' : '');
-      if (o.t === 'path') {
+      if (o.t === 'group') {
+        var gc = ''; if (o.clip) { var gn = id + (k++); defs += '<clipPath id="' + gn + '"><path d="' + o.clip + '"/></clipPath>'; gc = ' clip-path="url(#' + gn + ')"'; }
+        body += '<g' + a + gc + '>'; o.nodes.forEach(each); body += '</g>';
+      } else if (o.t === 'path') {
         body += '<path d="' + o.d + '" fill="' + (o.fill ? paint(o.fill) : 'none') + '"' + (o.rule === 'evenodd' ? ' fill-rule="evenodd"' : '')
-          + (o.stroke ? ' stroke="' + paint(o.stroke) + '" stroke-width="' + o.sw + '"' + (o.cap ? ' stroke-linecap="round"' : '') + (o.dash ? ' stroke-dasharray="' + o.dash.join(' ') + '"' : '') : '') + a + '/>';
+          + (o.stroke ? ' stroke="' + paint(o.stroke) + '" stroke-width="' + o.sw + '"' + (o.cap ? ' stroke-linecap="round" stroke-linejoin="round"' : '') + (o.dash ? ' stroke-dasharray="' + o.dash.join(' ') + '"' : '') : '') + a + '/>';
       } else if (o.t === 'text') {
-        body += '<text x="' + f(o.x) + '" y="' + f(o.y) + '" font-family="' + esc(FONTS[o.font]) + '" font-size="' + f(o.size) + '" font-weight="' + WEIGHT[o.font] + '" text-anchor="middle" fill="' + o.fill + '"' + a + '>' + esc(o.text) + '</text>';
+        body += '<text x="' + f(o.x) + '" y="' + f(o.y) + '" font-family="' + esc(FONTS[o.font]) + '" font-size="' + f(o.size) + '" font-weight="' + WEIGHT[o.font] + '" text-anchor="' + ({ left: 'start', right: 'end' }[o.align] || 'middle') + '" fill="' + o.fill + '"' + a + '>' + esc(o.text) + '</text>';
       } else if (o.t === 'image' && o.img && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(o.img.src)) {
         var cl = ''; if (o.clip) { var nm = id + (k++); defs += '<clipPath id="' + nm + '"><path d="' + o.clip + '"/></clipPath>'; cl = ' clip-path="url(#' + nm + ')"'; }
         body += '<image x="' + f(o.x) + '" y="' + f(o.y) + '" width="' + f(o.w) + '" height="' + f(o.h) + '" preserveAspectRatio="xMidYMid slice" href="' + o.img.src + '"' + cl + a + '/>';
       }
-    });
+    };
+    scene.nodes.forEach(each);
+    if (opts.inner) return (defs ? '<defs>' + defs + '</defs>' : '') + body;
     var size = opts.width ? ' width="' + opts.width + '" height="' + f(opts.width * scene.h / scene.w) + '"' : '';
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + f(scene.w) + ' ' + f(scene.h) + '"' + size + (opts.attrs || '') + '>' + (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
   }
@@ -493,5 +508,5 @@
     return o + '<path fill-rule="' + (value === 'dots' || value === 'gaps' ? 'nonzero' : 'evenodd') + '" d="' + e.ring + '"' + (kind === 'ball' ? dim : '') + '/><path d="' + e.ball + '"' + (kind === 'eye' ? dim : '') + '/></svg>';
   }
 
-  root.QRArt = { DEFAULTS: DEFAULTS, ENUM: ENUM, RANGE: RANGE, FONTS: FONTS, normalize: normalize, build: build, draw: draw, toCanvas: toCanvas, toSVG: toSVG, sample: sample, contrast: contrast, lum: lum, inkOn: inkOn, alignment: alignment };
+  root.QRArt = { DEFAULTS: DEFAULTS, ENUM: ENUM, RANGE: RANGE, FONTS: FONTS, normalize: normalize, build: build, draw: draw, toCanvas: toCanvas, toSVG: toSVG, sample: sample, contrast: contrast, lum: lum, inkOn: inkOn, alignment: alignment, textWidth: textWidth, WEIGHT: WEIGHT, rr: rr, circ: circ, poly: poly };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

@@ -10,16 +10,13 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||((navigator.language||'').slice(0,2)==='it'?'it':'en');d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
-<link rel="stylesheet" href="/vs-kit.css">
-<link rel="stylesheet" href="/qr.css?v=3">
+<link rel="stylesheet" href="/vs-kit.css?v=4">
+<link rel="stylesheet" href="/qr.css?v=4">
 </head>
 <body>
 <header class="vs-top"><div class="vs-top__in">
   <a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="36" height="36"><span>QR Art Studio</span></a>
-  <nav class="vs-nav" aria-label="QR Art Studio">
-    <a href="/create/"><span class="en">Create</span><span class="it">Crea</span></a>
-    <a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a>
-  </nav>
+  <nav class="vs-nav" aria-label="QR Art Studio"><a href="/create/"><span class="en">Create</span><span class="it">Crea</span></a><a href="/board/"><span class="en">Board</span><span class="it">Tavola</span></a><a href="/protect/"><span class="en">Protect</span><span class="it">Proteggi</span></a><a href="/open/" aria-current=page><span class="en">Open</span><span class="it">Apri</span></a><a href="/guide/"><span class="en">Guide</span><span class="it">Guida</span></a></nav>
   <div class="vs-top__actions">
     <label class="vs-pref"><select data-vs-theme></select></label>
     <label class="vs-pref"><select data-vs-lang><option value="en">English</option><option value="it">Italiano</option></select></label>
@@ -88,17 +85,20 @@
     <div class="vs-foot__brand"><a class="vs-brand" href="/"><img class="vs-brand__mark" src="/logo.svg" alt="" width="32" height="32"><span>QR Art Studio</span></a>
       <p><span class="en">Artistic QR codes made entirely in the browser.</span><span class="it">QR code artistici creati interamente nel browser.</span></p></div>
     <nav class="vs-foot__col" aria-label="QR Art Studio"><h2>QR Art Studio</h2>
-      <a href="/create/"><span class="en">Open the studio</span><span class="it">Apri lo studio</span></a>
+      <a href="/create/"><span class="en">Create a QR code</span><span class="it">Crea un QR code</span></a>
+      <a href="/board/"><span class="en">Board</span><span class="it">Tavola di lavoro</span></a>
       <a href="/protect/"><span class="en">Protect with a password</span><span class="it">Proteggi con password</span></a>
+      <a href="/open/"><span class="en">Open a Vault QR</span><span class="it">Apri un Vault QR</span></a>
+      <a href="/guide/"><span class="en">Guide</span><span class="it">Guida</span></a>
+      <a href="/privacy/"><span class="en">Privacy of this site</span><span class="it">Privacy di questo sito</span></a>
       <a href="https://github.com/diegobruvhrpiugvjrigjtibjte/qr-art-studio-next">GitHub</a>
     </nav>
   </div>
   <div class="vs-foot__rights"><p></p></div>
 </footer>
-<script src="/vs-kit.js"></script>
-<script src="/icons.js?v=3"></script>
-<script src="/vendor/argon2.umd.min.js"></script>
-<script src="/vault-qr.js?v=1"></script>
-<script src="/open/open.js?v=1"></script>
+<script src="/vs-kit.js?v=4"></script>
+<script src="/icons.js?v=4"></script>
+<script src="/vault-qr.js?v=4"></script>
+<script src="/open/open.js?v=4"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@
   }
   let worker = null, seq = 0; const wait = new Map();
   function run(scene, data) {
-    if (!worker) { worker = new Worker('/create/check-worker.js?v=3'); worker.onmessage = (e) => { const r = wait.get(e.data.id); wait.delete(e.data.id); if (r) r(e.data.passed); }; }
+    if (!worker) { worker = new Worker('/create/check-worker.js?v=4'); worker.onmessage = (e) => { const r = wait.get(e.data.id); wait.delete(e.data.id); if (r) r(e.data.passed); }; }
     const tests = shots(scene), id = ++seq;
     return new Promise((res, rej) => { wait.set(id, res); worker.onerror = rej; worker.postMessage({ id, tests, data }, tests.map((t) => t.buf)); })
       .then((passed) => ({ passed, score: passed.filter(Boolean).length, names: NAMES }));

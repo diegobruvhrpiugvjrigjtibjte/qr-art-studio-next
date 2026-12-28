@@ -136,3 +136,15 @@ html[data-theme="dark"] .toast { background: #e9edf5; color: #0b1220; } html[dat
 }
 @media (max-width: 420px) { .types { grid-template-columns: repeat(4, 1fr); } .icons { grid-template-columns: repeat(7, 1fr); } }
 @media (max-height: 640px) and (max-width: 900px) { .stage__view { height: 190px; } .rail { top: 255px; } }
+
+/* room in the code, password */
+.cnt { text-align: right; font-variant-numeric: tabular-nums; } .cnt.over { color: var(--bad) !important; font-weight: 700; }
+.cap { display: grid; gap: 7px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: .86rem; }
+.cap > div { display: flex; justify-content: space-between; gap: 10px; } .cap > div span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cap > i { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; } .cap u { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.cap p { color: var(--muted); } .cap--big u { background: #d08700; } .cap--over u { background: var(--bad); } .cap--over p, .cap--over > div span { color: var(--bad); font-weight: 600; }
+.locked--ok { justify-items: stretch; } .locked--ok > .ic { justify-self: center; color: var(--ok); } .locked--ok .linkish { justify-self: center; }
+.made { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); } .made code { font: 700 1.02rem var(--mono); color: var(--text); user-select: all; }
+#to-board.btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; } html[data-theme="dark"] #to-board.btn--primary { color: #07101f; }
+@media (max-width: 1320px) and (min-width: 901px) { #surprise span { display: none; } }
+@media (max-width: 900px) { #to-board:not(.btn--primary) span, #surprise span { display: none; } }

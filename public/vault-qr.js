@@ -9,7 +9,7 @@
 //   version (1 byte, = 1) | Argon2 memory, log2 KiB (1 byte) | Argon2 passes (1 byte)
 //   | salt (16 bytes) | nonce (12 bytes) | AES-256-GCM ciphertext + tag (16 bytes)
 // Key = Argon2id(password NFC, salt, memory, passes, parallelism 1, 32 bytes), the same
-// derivation Vault Semplice uses for "Standard" vaults (64 MiB, 3 passes).
+// derivation Vault Semplice uses for its vaults (64 MiB; 3 passes Standard, 6 High, 10 Maximum).
 // The first 31 bytes (header, salt, nonce) are authenticated as additional data.
 // The plaintext is the UTF-8 content padded with zero bytes to a multiple of 16,
 // so the QR does not reveal the exact length.
@@ -20,10 +20,11 @@
   var OPEN_URL = 'https://vaultsemplice.com/qr#';
   var VERSION = 1;
   var MEM_LOG2 = 16;      // 2^16 KiB = 64 MiB
-  var PASSES = 3;
+  var LEVELS = { standard: 3, high: 6, max: 10 }; // Argon2 passes: every Vault Semplice app reads 2 to 10
   var HEADER = 3, SALT = 16, NONCE = 12, TAG = 16;
-  var MAX_BYTES = 500;    // keeps the QR scannable
-  var MIN_PASSWORD = 10;
+  var MAX_BYTES = 2000;   // what still fits in the largest QR code once encrypted
+  var EASY_BYTES = 500;   // up to here phones read the code without effort
+  var MIN_PASSWORD = 10, MAX_PASSWORD = 128;
 
   var enc = new TextEncoder();
   var dec = new TextDecoder('utf-8', { fatal: true });
@@ -62,16 +63,21 @@
       password: String(password).normalize('NFC'), salt: salt, parallelism: 1,
       iterations: passes, memorySize: Math.pow(2, memLog2), hashLength: 32, outputType: 'binary',
     });
-    return root.crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    var key = await root.crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    raw.fill(0);
+    return key;
   }
 
   function checkPassword(password) {
     if (typeof password !== 'string' || password.length < MIN_PASSWORD) throw fail('short_password');
+    if (password.length > MAX_PASSWORD) throw fail('long_password');
   }
 
-  // Returns the code "VQR1.<data>".
-  async function seal(content, password) {
+  // Returns the code "VQR1.<data>". level: 'standard' (default), 'high' or 'max'.
+  async function seal(content, password, level) {
     checkPassword(password);
+    var passes = LEVELS[level || 'standard'];
+    if (!passes) throw fail('bad_level');
     var body = enc.encode(String(content || ''));
     if (!body.length) throw fail('empty');
     if (body.length > MAX_BYTES) throw fail('too_long');
@@ -80,9 +86,13 @@
     padded.set(body);
     var salt = root.crypto.getRandomValues(new Uint8Array(SALT));
     var nonce = root.crypto.getRandomValues(new Uint8Array(NONCE));
-    var aad = concat(new Uint8Array([VERSION, MEM_LOG2, PASSES]), salt, nonce);
-    var key = await deriveKey(password, salt, MEM_LOG2, PASSES);
+    var aad = concat(new Uint8Array([VERSION, MEM_LOG2, passes]), salt, nonce);
+    var key = await deriveKey(password, salt, MEM_LOG2, passes);
     var sealed = new Uint8Array(await root.crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: aad }, key, padded));
+    // read it back before handing it over: a code that does not open must never be printed
+    var back = new Uint8Array(await root.crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce, additionalData: aad }, key, sealed));
+    if (back.length !== padded.length || back.some(function (b, i) { return b !== padded[i]; })) throw fail('failed');
+    padded.fill(0); body.fill(0); back.fill(0);
     return PREFIX + toB64url(concat(aad, sealed));
   }
 
@@ -144,9 +154,39 @@
     return { kind: 'text', text: text };
   }
 
+  // Same as seal()/open(), in a separate worker that is closed at the end: the page does not
+  // freeze during Argon2 and the memory with the password and the key is thrown away.
+  function away(op, args) {
+    return new Promise(function (res, rej) {
+      var w = new root.Worker('/vault-worker.js?v=4'), end = function () { clearTimeout(timer); w.terminate(); };
+      var timer = setTimeout(function () { end(); rej(fail('failed')); }, 120000);
+      w.onmessage = function (e) { end(); if (e.data.code) rej(fail(e.data.code)); else res(e.data.out); };
+      w.onerror = function (e) { if (e.preventDefault) e.preventDefault(); end(); rej(fail('no_argon2')); };
+      w.postMessage({ op: op, args: args });
+    });
+  }
+
+  // Rough estimate, severe on purpose: length, variety and repetition. 0 empty, 1 refused, 2 enough, 3 good, 4 strong.
+  function strength(p) {
+    if (p.length < MIN_PASSWORD) return p ? 1 : 0;
+    var words = p.trim().split(/[\s._-]+/).filter(function (w) { return w.length > 2; }), uniq = new Set(p.toLowerCase()).size;
+    var sets = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(function (r) { return r.test(p); }).length;
+    if (uniq < 6 || /^(.{1,4})\1+$/.test(p) || /1234|qwerty|password|abcd/i.test(p)) return 1;
+    var bits = Math.min(p.length, uniq * 1.6) * (sets >= 3 ? 4.6 : sets === 2 ? 3.8 : 3) * (words.length >= 4 ? 1.1 : 1);
+    return bits < 45 ? 2 : bits < 66 ? 3 : 4;
+  }
+  // 20 characters without look-alikes (about 99 bits), in groups of four
+  function generate() {
+    var abc = 'abcdefghjkmnpqrstuvwxyz23456789', out = [];
+    while (out.length < 20) { var b = root.crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) out.push(abc[b % 31]); }
+    return out.join('').replace(/(.{4})(?=.)/g, '$1-');
+  }
+
   var api = {
-    PREFIX: PREFIX, OPEN_URL: OPEN_URL, MAX_BYTES: MAX_BYTES, MIN_PASSWORD: MIN_PASSWORD,
-    seal: seal, open: open, parse: parse, link: link, classify: classify,
+    PREFIX: PREFIX, OPEN_URL: OPEN_URL, MAX_BYTES: MAX_BYTES, EASY_BYTES: EASY_BYTES, MIN_PASSWORD: MIN_PASSWORD, MAX_PASSWORD: MAX_PASSWORD, LEVELS: LEVELS,
+    seal: seal, open: open, parse: parse, link: link, classify: classify, strength: strength, generate: generate,
+    sealAway: function (content, password, level) { return away('seal', [content, password, level]); },
+    openAway: function (code, password) { return away('open', [code, password]); },
   };
   root.VaultQR = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

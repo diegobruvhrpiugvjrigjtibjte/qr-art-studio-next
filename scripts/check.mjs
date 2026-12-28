@@ -1,7 +1,7 @@
 // Static checks: every file the pages load exists, nothing is loaded from other sites, no private data in the site.
 import { readFile, access, readdir } from "node:fs/promises";
 
-const pages = ["index.html", "create/index.html", "protect/index.html", "open/index.html"];
+const pages = ["index.html", "create/index.html", "protect/index.html", "open/index.html", "board/index.html", "guide/index.html", "privacy/index.html"];
 let refs = 0;
 for (const page of pages) {
   const html = await readFile(`public/${page}`, "utf8");
@@ -15,7 +15,7 @@ async function check(page, url) {
   await access(`public${path}`).catch(() => { throw new Error(`${page} loads a missing file: ${path}`); });
   refs++;
 }
-for (const file of ["_headers", "robots.txt", "sitemap.xml", "og.png", "create/check-worker.js"]) await access(`public/${file}`);
+for (const file of ["_headers", "robots.txt", "sitemap.xml", "og.png", "create/check-worker.js", "vault-worker.js"]) await access(`public/${file}`);
 
 const own = (await readdir("public", { recursive: true })).map((f) => f.replaceAll("\\", "/")).filter((f) => /\.(html|js|css)$/.test(f) && !f.startsWith("vendor/"));
 const text = (await Promise.all(own.map((file) => readFile(`public/${file}`, "utf8")))).join("\n").toLowerCase();

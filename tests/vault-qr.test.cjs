@@ -56,7 +56,7 @@ test('wrong inputs give clear errors', async () => {
   assert.throws(() => VaultQR.parse('VQR1.<script>'), { code: 'not_vault_qr' });
   await assert.rejects(VaultQR.seal('x', 'corta'), { code: 'short_password' });
   await assert.rejects(VaultQR.seal('', PW), { code: 'empty' });
-  await assert.rejects(VaultQR.seal('a'.repeat(501), PW), { code: 'too_long' });
+  await assert.rejects(VaultQR.seal('a'.repeat(2001), PW), { code: 'too_long' });
 });
 
 test('Wi-Fi and text content, Unicode password', async () => {

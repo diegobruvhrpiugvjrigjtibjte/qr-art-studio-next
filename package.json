@@ -1,8 +1,8 @@
 {
   "name": "qr-art-studio",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "Free artistic QR code generator that runs in the browser, with password-protected Vault QR codes.",
+  "description": "Free QR code studio that runs in the browser: custom designs, passwords, and a board to arrange, connect and print codes.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "npx wrangler dev",

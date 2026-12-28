@@ -85,7 +85,7 @@
     $('open-btn').disabled = true;
     status(st, m('working'));
     try {
-      const content = await VaultQR.open(code, pass);
+      const content = await VaultQR.openAway(code, pass);
       status(st, m('opened'));
       show(content);
     } catch (e) {
@@ -111,7 +111,7 @@
     $('code-file').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      $('code-input').value = (await file.slice(0, 4096).text()).trim();
+      $('code-input').value = (await file.slice(0, 8192).text()).trim();
       $('pass-input').focus();
     });
     document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)));

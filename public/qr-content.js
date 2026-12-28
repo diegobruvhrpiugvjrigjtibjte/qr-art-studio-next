@@ -63,6 +63,7 @@
     dates: P('The end comes before the start.', 'La fine viene prima dell’inizio.'),
     wifipass: P('A WPA password has at least 8 characters.', 'Una password WPA ha almeno 8 caratteri.'),
     payee: P('Write the name of the payee.', 'Scrivi il nome del beneficiario.'),
+    long: P('Too long: shorten the text marked in red.', 'Troppo lungo: accorcia il testo segnato in rosso.'),
     user: P('The user name contains characters that are not allowed.', 'Il nome utente contiene caratteri non ammessi.'),
   };
 
@@ -155,7 +156,19 @@
     },
   };
 
-  function build(type, values) { return BUILD[type] ? BUILD[type](values || {}) : none; }
+  // Longest value of each field, in characters. The whole code has its own limit too: see CAPACITY.
+  var LIMITS = { url: 2048, text: 2900, ssid: 32, pass: 64, phone: 20, cell: 24, work: 24, amount: 12, iban: 42, pid: 200, msg: 1000, body: 1500, desc: 1000, note: 500, q: 300, subj: 200, user: 300, site: 500, email: 254, to: 254, reason: 140 };
+  function limit(type, id) { return type === 'sepa' && id === 'name' ? 70 : LIMITS[id] || 120; }
+  // Bytes that fit in the largest QR code (177 x 177) for each level of error correction
+  var CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 };
+  var bytes = function (s) { return new TextEncoder().encode(s || '').length; };
 
-  root.QRContent = { TYPES: TYPES, PREFIXES: PREFIXES, SOCIALS: SOCIALS, ERRORS: ERRORS, build: build, webAddress: webAddress };
+  function build(type, values) {
+    var T = TYPES.find(function (x) { return x.id === type; }), v = values || {};
+    if (!T) return none;
+    var over = T.fields.find(function (x) { return typeof v[x.id] === 'string' && (!x.when || x.when(v)) && v[x.id].length > limit(type, x.id); });
+    return over ? { data: '', error: 'long', field: over.id } : BUILD[type](v);
+  }
+
+  root.QRContent = { TYPES: TYPES, PREFIXES: PREFIXES, SOCIALS: SOCIALS, ERRORS: ERRORS, build: build, limit: limit, CAPACITY: CAPACITY, bytes: bytes, webAddress: webAddress };
 }(typeof globalThis !== 'undefined' ? globalThis : this));

@@ -1,4 +1,4 @@
-// QR Art Studio: files made on the device (images, PDF, ZIP). Nothing is sent anywhere.
+// QR Art Studio: files made on the device (images and ZIP; PDF is in qr-pdf.js). Nothing is sent anywhere.
 (function (root) {
   'use strict';
   const enc = new TextEncoder();
@@ -16,51 +16,25 @@
     return blobOf(root.QRArt.toCanvas(scene, px), format === 'webp' ? 'image/webp' : 'image/png', 0.95);
   }
 
-  // ---- PDF: pages with lossless pictures placed in millimetres ----
-  async function pixels(cv) {
-    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, rgb = new Uint8Array(cv.width * cv.height * 3);
-    for (let i = 0, j = 0; i < d.length; i += 4) { rgb[j++] = d[i]; rgb[j++] = d[i + 1]; rgb[j++] = d[i + 2]; }
-    return new Uint8Array(await new Response(new Blob([rgb]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-  }
-  // pages: [{ w, h, items: [{ image: index, x, y, w, h }] }] in mm from the top left; images: [{ w, h, data }]
-  function pdf(pages, images) {
-    const parts = [], at = []; let len = 0;
-    const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
-    const obj = (n, head, stream) => { at[n] = len; put(`${n} 0 obj\n`); if (stream) { put(`<<${head}/Length ${stream.length}>>\nstream\n`); put(stream); put('\nendstream'); } else put(`<<${head}>>`); put('\nendobj\n'); };
-    const k = 72 / 25.4, F = (v) => (v * k).toFixed(3), img = (i) => 3 + i, page = (i) => 3 + images.length + i * 2;
-    put('%PDF-1.4\n%\u00e2\u00e3\n');
-    obj(1, '/Type/Catalog/Pages 2 0 R');
-    obj(2, `/Type/Pages/Count ${pages.length}/Kids[${pages.map((_, i) => page(i) + ' 0 R').join(' ')}]`);
-    images.forEach((im, i) => obj(img(i), `/Type/XObject/Subtype/Image/Width ${im.w}/Height ${im.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode`, im.data));
-    pages.forEach((p, i) => {
-      const used = [...new Set(p.items.map((it) => it.image))];
-      obj(page(i), `/Type/Page/Parent 2 0 R/MediaBox[0 0 ${F(p.w)} ${F(p.h)}]/Resources<</XObject<<${used.map((n) => `/I${n} ${img(n)} 0 R`).join('')}>>>>/Contents ${page(i) + 1} 0 R`);
-      obj(page(i) + 1, '', enc.encode(p.items.map((it) => `q ${F(it.w)} 0 0 ${F(it.h)} ${F(it.x)} ${F(p.h - it.y - it.h)} cm /I${it.image} Do Q`).join('\n')));
+  // ---- pictures chosen by the person, made smaller and redrawn (this also drops their metadata) ----
+  function loadPicture(file, max, jpeg) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const w0 = im.naturalWidth || 600, h0 = im.naturalHeight || 600, k = Math.min(1, max / Math.max(w0, h0)), cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w0 * k)); cv.height = Math.max(1, Math.round(h0 * k));
+        const x = cv.getContext('2d'); if (jpeg) { x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); } x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); res({ el: cv, w: cv.width, h: cv.height, src: cv.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.88) });
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+      im.src = url;
     });
-    const total = 3 + images.length + pages.length * 2, xref = len;
-    put(`xref\n0 ${total}\n0000000000 65535 f \n`);
-    for (let n = 1; n < total; n++) put(String(at[n]).padStart(10, '0') + ' 00000 n \n');
-    put(`trailer\n<</Size ${total}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF\n`);
-    return new Blob(parts, { type: 'application/pdf' });
   }
-  async function pdfOne(scene, cm) {
-    const cv = root.QRArt.toCanvas(scene, Math.min(3200, Math.max(1200, Math.round(cm / 2.54 * 400))), '#ffffff'), w = cm * 10, h = w * scene.h / scene.w;
-    return pdf([{ w, h, items: [{ image: 0, x: 0, y: 0, w, h }] }], [{ w: cv.width, h: cv.height, data: await pixels(cv) }]);
-  }
-  // A4 sheets with `cols` codes per row
-  async function pdfSheet(scenes, cols, tick) {
-    const images = [], pages = [], M = 12, G = 7, W = (210 - 2 * M - G * (cols - 1)) / cols;
-    let x = 0, y = M, page = null, rowH = 0;
-    for (let i = 0; i < scenes.length; i++) {
-      const s = scenes[i], h = W * s.h / s.w;
-      if (x === cols) { x = 0; y += rowH + G; rowH = 0; }
-      if (!page || y + h > 297 - M) { if (page) { x = 0; } page = { w: 210, h: 297, items: [] }; pages.push(page); y = M; rowH = 0; }
-      const cv = root.QRArt.toCanvas(s, Math.round(W / 25.4 * 300), '#ffffff');
-      images.push({ w: cv.width, h: cv.height, data: await pixels(cv) });
-      page.items.push({ image: i, x: M + x * (W + G), y, w: W, h }); rowH = Math.max(rowH, h); x++;
-      if (tick) await tick(i + 1);
-    }
-    return pdf(pages, images);
+  const isPicture = (src) => typeof src === 'string' && src.length < 12e6 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
+  function fromData(src, max, jpeg) {
+    if (!isPicture(src)) return Promise.resolve(null);
+    const at = src.indexOf(','), bin = atob(src.slice(at + 1)), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return loadPicture(new Blob([b], { type: src.slice(5, src.indexOf(';')) }), max, jpeg);
   }
 
   // ---- ZIP without compression (pictures are already compressed) ----
@@ -87,5 +61,5 @@
     return new Blob([...out, ...dir, new Uint8Array(e.buffer)], { type: 'application/zip' });
   }
 
-  root.QRExport = { save, image, pdfOne, pdfSheet, zip, crc32 };
+  root.QRExport = { save, image, loadPicture, fromData, isPicture, zip, crc32 };
 }(globalThis));

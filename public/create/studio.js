@@ -1,7 +1,7 @@
 // QR Art Studio: the editor (/create/). Drawing is in qr-engine.js, contents in qr-content.js, files in qr-export.js.
 (() => {
   'use strict';
-  const { TYPES, PREFIXES, ERRORS } = QRContent;
+  const { TYPES, PREFIXES, ERRORS } = QRContent, { loadPicture, fromData } = QRExport;
   const DEMO = 'https://qr-art-studio.vaultsemplice.com/';
   const $ = (id) => document.getElementById(id);
   const lang = () => (document.documentElement.dataset.lang === 'it' ? 'it' : 'en');
@@ -21,9 +21,12 @@
   let panel = 'content', scene = null, current = '', lastCheck = null;
   const batch = { mode: 'list', list: '', pattern: '', from: 1, to: 10, name: true, out: 'png', cols: 3, busy: false };
   const values = () => (S.values[S.type] = S.values[S.type] || {});
+  // Password form: only in memory, never in the undo steps, in the draft or in a project.
+  const lock = { p: '', p2: '', level: 'standard', show: false, busy: false, code: '', made: '' };
+  let fromBoard = null; // the board item being edited
 
-  function content() {
-    if (S.vault) return { data: VaultQR.link(S.vault) };
+  const content = () => (S.vault ? { data: VaultQR.link(S.vault) } : plain());
+  function plain() {
     if (S.raw) return { data: S.raw };
     const v = Object.assign({}, values()), T = TYPES.find((t) => t.id === S.type);
     T.fields.forEach((f) => { if (v[f.id] == null) v[f.id] = f.kind === 'select' ? f.opts[0][0] : f.kind === 'prefix' ? '+39' : ''; });
@@ -40,6 +43,8 @@
     const s = snap(); if (same(s, past[past.length - 1])) return;
     past.push(s); if (past.length > 80) past.shift(); future.length = 0; undoButtons();
     const d = JSON.parse(s.json); delete d.values.wifi; // no Wi-Fi passwords in the draft
+    if (/^WIFI:/i.test(d.raw)) d.raw = '';
+    if (d.vault) d.values = {}; // nor the readable content of a protected code
     try { sessionStorage.setItem('qr-art-draft', JSON.stringify(d)); } catch { /* storage blocked */ }
   }
   const later = () => { clearTimeout(commitTimer); commitTimer = setTimeout(commit, 450); };
@@ -63,6 +68,7 @@
     current = c.data || '';
     const s = QRArt.build(c.data || DEMO, designFor(c), S.images), msg = $('form-error');
     if (msg) { msg.innerHTML = c.error ? ic('triangle-exclamation') + L(ERRORS[c.error]) : ''; msg.hidden = !c.error; }
+    fields(c);
     scene = s.ok && !demo ? s : null;
     const stage = $('stage'), cv = $('qr');
     stage.classList.toggle('is-demo', demo);
@@ -77,6 +83,20 @@
     clearTimeout(checkTimer); lastCheck = null;
     if (!scene) { checkSeq++; showCheck(null); return; }
     showCheck('wait'); checkTimer = setTimeout(runCheck, 320);
+  }
+
+  // Room left in the code, smallest sensible print, and which field is too long
+  function fields(c) {
+    $('panel-body').querySelectorAll('[data-max]').forEach((el) => {
+      const n = el.value.length, max = Number(el.dataset.max), out = el.closest('.f').querySelector('.cnt'), over = n > max; if (over || c.field === el.dataset.f) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+      if (out) { out.hidden = n < max * 0.7; out.classList.toggle('over', over); out.textContent = `${n} / ${max}`; }
+    });
+    const el = $('cap'); if (!el) return;
+    const ask = panel === 'password' && !S.vault, data = ask ? plain().data : current, n = QRContent.bytes(data); el.hidden = !n; if (!n) return;
+    const ec = c.ec || S.design.ec, max = ask ? VaultQR.MAX_BYTES : QRContent.CAPACITY[ec] || QRContent.CAPACITY.L, full = n / max, cm = scene ? Math.ceil(scene.w / scene.unit * 0.5) / 10 : 0;
+    el.className = 'cap' + (full > 1 ? ' cap--over' : n > VaultQR.EASY_BYTES ? ' cap--big' : '');
+    el.innerHTML = `<div><b>${B('Space used', 'Spazio usato')}</b><span>${B(`${n} of ${max} bytes`, `${n} byte su ${max}`)}</span></div><i><u style="width:${Math.min(100, Math.max(1, full * 100))}%"></u></i>
+      <p>${full > 1 ? B(`Remove about ${n - max} characters.`, `Togli circa ${n - max} caratteri.`) : ask ? (n > VaultQR.EASY_BYTES ? B('It fits, but the code will be dense: print it large.', 'Ci sta, ma il codice sarà fitto: stampalo grande.') : B('Encryption adds about 80 characters to the code.', 'La cifratura aggiunge circa 80 caratteri al codice.')) : scene ? B(`Print it at least ${cm} cm wide.${n > VaultQR.EASY_BYTES ? ' It is a dense code: shorter content reads better.' : ''}`, `Stampalo largo almeno ${String(cm).replace('.', ',')} cm.${n > VaultQR.EASY_BYTES ? ' È un codice fitto: un contenuto più corto si legge meglio.' : ''}`) : ''}</p>`;
   }
 
   // ---- readability ----
@@ -112,6 +132,7 @@
       () => { if (['star', 'sparkle', 'heart', 'plus', 'bubbles', 'mosaic', 'small', 'diamond'].includes(D.mod)) D.mod = 'rounded'; },
       () => { if (['star', 'grid', 'diamond', 'bars'].includes(D.ball)) D.ball = 'rounded'; if (['dots', 'gaps'].includes(D.eye)) D.eye = 'rounded'; },
       () => { if (D.bgMode === 'photo') D.dot = 85; if (D.logo !== 'none') D.logoSize = 15; if (D.bgMode === 'none') D.bgMode = 'solid'; },
+      () => { if (!/^(square|rounded|fluid)$/.test(D.mod)) D.mod = 'rounded'; D.eye = D.ball = 'rounded'; if (D.logo !== 'none') D.logoSize = 12; D.ec = 'M'; }, // fewer, larger dots: what dense protected codes need
       () => { D.shape = 'square'; if (D.frame === 'ring') D.frame = 'bottom'; },
     ];
     let best = { score: s0, d: null };
@@ -144,7 +165,7 @@
   const thumb = (design) => { const s = QRArt.build(DEMO, design); return s.ok ? QRArt.toSVG(s) : ''; };
 
   function field(f, v) {
-    const id = 'f-' + f.id, val = v[f.id], at = `id="${id}" data-f="${f.id}" autocomplete="off"${f.ph ? ' ' + A('placeholder', f.ph.en, f.ph.it) : ''}`;
+    const id = 'f-' + f.id, val = v[f.id], at = `id="${id}" data-f="${f.id}" data-max="${QRContent.limit(S.type, f.id)}" autocomplete="off"${f.ph ? ' ' + A('placeholder', f.ph.en, f.ph.it) : ''}`;
     if (f.kind === 'check') return `<label class="tick"><input type="checkbox" id="${id}" data-f="${f.id}" ${val ? 'checked' : ''}>${L(f.label)}</label>`;
     let box;
     if (f.kind === 'area') box = `<textarea class="field" rows="${f.rows || 3}" ${at}>${esc(val)}</textarea>`;
@@ -152,21 +173,69 @@
     else if (f.kind === 'prefix') box = `<select class="field" ${at}>${PREFIXES.map(([c, n]) => `<option value="${c}" ${c === (val || '+39') ? 'selected' : ''}>${c} ${esc(n)}</option>`).join('')}</select>`;
     else if (f.kind === 'secret') box = `<span class="secret"><input class="field" type="password" ${at} value="${esc(val)}"><button type="button" data-act="eye" ${A('aria-label', 'Show or hide', 'Mostra o nascondi')}>${ic('eye')}</button></span>`;
     else box = `<input class="field" type="${{ datetime: 'datetime-local', tel: 'tel', email: 'email', number: 'text' }[f.kind] || 'text'}" ${f.kind === 'url' ? 'inputmode="url"' : f.kind === 'number' ? 'inputmode="decimal"' : ''} ${at} value="${esc(val)}">`;
-    return `<div class="f f--${f.w || 'full'}"><label for="${id}">${L(f.label)}</label>${box}${f.hint ? `<small>${L(f.hint)}</small>` : ''}</div>`;
+    return `<div class="f f--${f.w || 'full'}"><label for="${id}">${L(f.label)}</label>${box}${/check|select|prefix|datetime/.test(f.kind) ? '' : '<small class="cnt" hidden></small>'}${f.hint ? `<small>${L(f.hint)}</small>` : ''}</div>`;
+  }
+
+  function sealed() {
+    const lv = { 3: ['Standard level', 'Livello standard'], 6: ['High level', 'Livello alto'], 10: ['Maximum level', 'Livello massimo'] }[VaultQR.parse(S.vault).passes];
+    return `<div class="locked locked--ok">${ic('lock')}<h3>${B('Protected with a password', 'Protetto con password')}</h3><p>${B(...lv)}. ${B('Now style it and download it as usual: the look does not change the content.', 'Ora dagli lo stile e scaricalo come sempre: la grafica non cambia il contenuto.')}</p>
+      ${lock.made ? `<div class="made"><span>${B('Write it down now: it will not be shown again.', 'Scrivila subito: non verrà più mostrata.')}</span><code>${esc(lock.made)}</code><span class="inline"><button type="button" class="btn btn--sm" data-act="lock-copy">${ic('copy')}${B('Copy', 'Copia')}</button><button type="button" class="btn btn--sm" data-act="lock-hide">${ic('eye-slash')}${B('Done, hide it', 'Fatto, nascondila')}</button></span></div>` : ''}
+      <div class="inline"><a class="btn" href="/open/#${S.vault}" target="_blank" rel="noopener">${ic('unlock')}${B('Try to open it', 'Prova ad aprirlo')}</a><button type="button" class="btn" data-act="lock-file">${ic('download')}${B('File .vaultqr', 'File .vaultqr')}</button></div>
+      <button type="button" class="linkish" data-act="lock-off">${ic('pen')}${B('Change content or password', 'Cambia contenuto o password')}</button></div><div id="cap" class="cap" hidden></div>`;
+  }
+  function meter() {
+    const el = $('l-meter'); if (!el) return; const l = VaultQR.strength(lock.p); el.dataset.level = l;
+    $('l-text').innerHTML = lock.p.length > VaultQR.MAX_PASSWORD ? B(`At most ${VaultQR.MAX_PASSWORD} characters: this has ${lock.p.length}.`, `Al massimo ${VaultQR.MAX_PASSWORD} caratteri: questa ne ha ${lock.p.length}.`) : [B(`From ${VaultQR.MIN_PASSWORD} to ${VaultQR.MAX_PASSWORD} characters. A phrase of four or more words works well.`, `Da ${VaultQR.MIN_PASSWORD} a ${VaultQR.MAX_PASSWORD} caratteri. Va bene una frase di quattro o più parole.`), B('Too weak: easy to guess.', 'Troppo debole: facile da indovinare.'), B('Just enough: make it longer if the content matters.', 'Appena sufficiente: allungala se il contenuto è importante.'), B('Good.', 'Buona.'), B('Strong.', 'Forte.')][l];
+  }
+  function lockSay(en, it) { const m = $('l-msg'); if (m) { m.hidden = !en; m.innerHTML = en ? ic('triangle-exclamation') + B(en, it) : ''; } }
+  async function lockGo() {
+    const c = plain(), p = lock.p; if (!c.data || lock.busy) return;
+    if (p.length < VaultQR.MIN_PASSWORD) return lockSay(`The password needs at least ${VaultQR.MIN_PASSWORD} characters.`, `La password deve avere almeno ${VaultQR.MIN_PASSWORD} caratteri.`);
+    if (p.length > VaultQR.MAX_PASSWORD) return lockSay(`The password can have at most ${VaultQR.MAX_PASSWORD} characters.`, `La password può avere al massimo ${VaultQR.MAX_PASSWORD} caratteri.`);
+    if (VaultQR.strength(p) < 2) return lockSay('This password is too easy to guess: choose another one.', 'Questa password è troppo facile da indovinare: scegline un’altra.');
+    if (p !== lock.p2) return lockSay('The two passwords are different.', 'Le due password sono diverse.');
+    commit(); lock.busy = true; renderPanel();
+    try {
+      const code = await VaultQR.sealAway(c.data, p, lock.level);
+      if (S.vault || plain().data !== c.data) throw new Error('changed');
+      lock.made = lock.auto === p ? p : ''; lock.code = code; lock.p = lock.p2 = lock.auto = ''; lock.show = false; lock.busy = false; S.vault = code;
+      if (/^(SCAN ME|INQUADRAMI)$/.test(S.design.frameText)) S.design = QRArt.normalize(Object.assign({}, S.design, { frameText: lang() === 'it' ? 'PROTETTO' : 'PROTECTED' }));
+      render(); renderPanel('password'); commit(); toast('Encrypted and checked: it opens with your password.', 'Cifrato e controllato: si apre con la tua password.');
+    } catch (e) {
+      lock.busy = false; renderPanel();
+      if (e.message === 'changed') lockSay('You changed the content meanwhile: encrypt it again.', 'Nel frattempo hai cambiato il contenuto: cifralo di nuovo.');
+      else lockSay('Encryption failed. Close some other tabs, reload the page and try again.', 'Cifratura non riuscita. Chiudi qualche altra scheda, ricarica la pagina e riprova.');
+    }
   }
 
   const PANELS = {
     content() {
+      if (S.vault && S.vault === lock.code) return sealed();
       if (S.vault || S.raw) return `<div class="locked">${ic(S.vault ? 'lock' : 'clock-rotate-left')}<h3>${S.vault ? B('Protected with a password', 'Protetto con password') : B('Saved content', 'Contenuto salvato')}</h3>
         <p>${S.vault ? B('This is a Vault QR: the content is already encrypted and is not shown here. Style it as you like, then download it.', 'Questo è un Vault QR: il contenuto è già cifrato e qui non si vede. Dagli lo stile che vuoi e scaricalo.') : `<code>${esc(S.raw.slice(0, 200))}</code>`}</p>
-        <button type="button" class="btn" data-act="unlock">${ic('plus')}${B('Start a new code', 'Inizia un codice nuovo')}</button></div>`;
+        <button type="button" class="btn" data-act="unlock">${ic('plus')}${B('Start a new code', 'Inizia un codice nuovo')}</button></div><div id="cap" class="cap" hidden></div>`;
       const T = TYPES.find((t) => t.id === S.type), v = values(), sel = Object.assign({}, v); T.fields.forEach((f) => { if (f.kind === 'select' && !sel[f.id]) sel[f.id] = f.opts[0][0]; });
       const shown = T.fields.filter((f) => !f.when || f.when(sel)), main = shown.filter((f) => !f.group), more = shown.filter((f) => f.group);
       return `<div class="types">${TYPES.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${t.id === S.type}">${ic(t.icon)}<span>${L(t.name)}</span></button>`).join('')}</div>
         <div class="form">${main.map((f) => field(f, v)).join('')}
         ${more.length ? `<details ${more.some((f) => v[f.id]) ? 'open' : ''}><summary>${L(T.group)}</summary><div class="form">${more.map((f) => field(f, v)).join('')}</div></details>` : ''}
         <p id="form-error" class="err" role="status" hidden></p>${T.note ? `<p class="hint">${L(T.note)}</p>` : ''}</div>
-        <button type="button" class="go-protect" data-act="protect">${ic('lock')}<span><b>${B('Only for some people?', 'Solo per alcune persone?')}</b>${B('Lock this content with a password', 'Chiudi questo contenuto con una password')}</span>${ic('arrow-right')}</button>`;
+        <div id="cap" class="cap" hidden></div>
+        <button type="button" class="go-protect" data-act="to-password">${ic('lock')}<span><b>${B('Only for some people?', 'Solo per alcune persone?')}</b>${B('Lock this content with a password', 'Chiudi questo contenuto con una password')}</span>${ic('arrow-right')}</button>`;
+    },
+    password() {
+      if (S.vault) return S.vault === lock.code ? sealed() : PANELS.content();
+      const c = plain(), n = QRContent.bytes(c.data), ok = n > 0 && n <= VaultQR.MAX_BYTES, d = lock.busy ? 'disabled' : '';
+      const pass = (id, k, en, it) => `<div class="f"><label for="${id}">${B(en, it)}</label><span class="secret"><input class="field" id="${id}" type="${lock.show ? 'text' : 'password'}" data-lock="${k}" value="${esc(lock[k])}" autocomplete="new-password" spellcheck="false" ${d}><button type="button" data-act="lock-eye" ${A('aria-label', 'Show or hide', 'Mostra o nascondi')}>${ic('eye')}</button></span></div>`;
+      return `<p class="hint">${B('The content is encrypted here, on your device. The code can be scanned by anyone, but it opens only with the password. Your design stays the same.', 'Il contenuto viene cifrato qui, sul tuo dispositivo. Chiunque può inquadrare il codice, ma si apre solo con la password. La tua grafica resta uguale.')}</p>
+        ${ok ? '' : `<button type="button" class="go-protect" data-act="to-content">${ic(n ? 'triangle-exclamation' : 'pen')}<span><b>${n ? B('The content is too long', 'Il contenuto è troppo lungo') : B('Write the content first', 'Scrivi prima il contenuto')}</b>${n ? B(`With a password it can be at most ${VaultQR.MAX_BYTES} bytes.`, `Con la password può arrivare a ${VaultQR.MAX_BYTES} byte.`) : c.error ? L(ERRORS[c.error]) : B('A link, a text, a Wi-Fi network or anything else.', 'Un link, un testo, una rete Wi-Fi o qualsiasi altra cosa.')}</span>${ic('arrow-right')}</button>`}
+        <div class="grp">${pass('l-p', 'p', 'Password', 'Password')}<div class="meter" id="l-meter"><i></i><i></i><i></i><i></i></div><p class="hint" id="l-text"></p>${pass('l-p2', 'p2', 'Repeat the password', 'Ripeti la password')}
+        <button type="button" class="linkish" data-act="lock-gen" ${d}>${ic('wand-magic-sparkles')}${B('Create a strong password', 'Crea una password forte')}</button></div>
+        ${sec('Security level', 'Livello di sicurezza', `<div class="segs segs--col">${[['standard', 'Standard', 'Standard', 'Opens in about a second', 'Si apre in circa un secondo'], ['high', 'High', 'Alta', 'Twice the work for whoever tries to guess', 'Il doppio del lavoro per chi prova a indovinare'], ['max', 'Maximum', 'Massima', 'Over three times: a few seconds on older phones', 'Più del triplo: qualche secondo sui telefoni vecchi']].map(([v, en, it, a, b]) => `<button type="button" data-level="${v}" aria-pressed="${lock.level === v}" ${d}>${ic('shield-halved')}<span>${B(en, it)}<small>${B(a, b)}</small></span></button>`).join('')}</div>`, ['A long password matters more than the level.', 'Una password lunga conta più del livello.'])}
+        <div id="cap" class="cap" hidden></div>
+        <button type="button" class="btn btn--primary wide" data-act="lock-go" ${ok && !lock.busy ? '' : 'disabled'}>${ic('lock')}${lock.busy ? B('Encrypting…', 'Cifratura in corso…') : B('Encrypt this code', 'Cifra questo codice')}</button>
+        <p id="l-msg" class="err" role="status" hidden></p>
+        <p class="hint">${B('Nobody can recover a lost password, not even us.', 'Nessuno può recuperare una password persa, nemmeno noi.')}</p>`;
     },
     templates() {
       const mine = store.get('qr-art-styles', []);
@@ -229,7 +298,7 @@
         ${sec('Project file', 'File di progetto', `<div class="inline"><button type="button" class="btn" data-act="export">${ic('floppy-disk')}${B('Save project', 'Salva progetto')}</button><label class="btn">${ic('folder-open')}${B('Open project', 'Apri progetto')}<input type="file" accept=".qrart,application/json" data-file="project"></label></div>`, ['Content, design and pictures in one .qrart file, to continue later or on another computer. The file is not encrypted.', 'Contenuto, grafica e immagini in un file .qrart, per continuare più tardi o su un altro computer. Il file non è cifrato.'])}`;
     },
   };
-  const RAIL = [['content', 'qrcode', 'Content', 'Contenuto'], ['templates', 'swatchbook', 'Templates', 'Modelli'], ['shapes', 'shapes', 'Shapes', 'Forme'], ['colors', 'palette', 'Colours', 'Colori'], ['background', 'image', 'Background', 'Sfondo'], ['logo', 'star', 'Logo', 'Logo'], ['frame', 'crop-simple', 'Frame', 'Cornice'], ['batch', 'layer-group', 'Series', 'Serie'], ['saved', 'clock-rotate-left', 'Saved', 'Salvati']];
+  const RAIL = [['content', 'qrcode', 'Content', 'Contenuto'], ['password', 'lock', 'Password', 'Password'], ['templates', 'swatchbook', 'Templates', 'Modelli'], ['shapes', 'shapes', 'Shapes', 'Forme'], ['colors', 'palette', 'Colours', 'Colori'], ['background', 'image', 'Background', 'Sfondo'], ['logo', 'star', 'Logo', 'Logo'], ['frame', 'crop-simple', 'Frame', 'Cornice'], ['batch', 'layer-group', 'Series', 'Serie'], ['saved', 'clock-rotate-left', 'Saved', 'Salvati']];
 
   function renderPanel(name) {
     const same = !name || name === panel; if (name) panel = name;
@@ -239,7 +308,7 @@
     document.querySelectorAll('#rail button').forEach((b) => { if (b.dataset.panel === panel) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     $('panel').scrollTop = same ? top : 0;
     if (keep) { const k = el.querySelector(keep); if (k) k.focus({ preventScroll: true }); }
-    if (panel === 'content') render();
+    if (panel === 'content' || panel === 'password') { render(); meter(); }
   }
 
   function setDesign(patch, rerender = true) { // a click is one undo step, typing and sliders are grouped
@@ -247,22 +316,6 @@
     S.design = QRArt.normalize(Object.assign({}, S.design, patch)); render();
     if (rerender) { renderPanel(); commit(); } else later();
   }
-
-  // ---- pictures ----
-  function loadPicture(file, max, jpeg) {
-    return new Promise((res, rej) => {
-      const url = URL.createObjectURL(file), im = new Image();
-      im.onload = () => {
-        const w0 = im.naturalWidth || 600, h0 = im.naturalHeight || 600, k = Math.min(1, max / Math.max(w0, h0)), cv = document.createElement('canvas');
-        cv.width = Math.max(1, Math.round(w0 * k)); cv.height = Math.max(1, Math.round(h0 * k));
-        const x = cv.getContext('2d'); if (jpeg) { x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); } x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(url); res({ el: cv, w: cv.width, h: cv.height, src: cv.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.88) });
-      };
-      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
-      im.src = url;
-    });
-  }
-  const fromData = async (src, max, jpeg) => (typeof src === 'string' && src.length < 12e6 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src) ? loadPicture(await (await fetch(src)).blob(), max, jpeg) : null);
 
   // ---- history and projects ----
   function history() { const h = store.get('qr-art-history', []); return Array.isArray(h) ? h.filter((x) => x && typeof x === 'object' && x.data) : []; }
@@ -278,7 +331,7 @@
     S.vault = ''; S.raw = ''; const known = TYPES.some((t) => t.id === o.type);
     if (o.vault) { try { VaultQR.parse(o.vault); S.vault = String(o.vault).slice(String(o.vault).indexOf('VQR1.')); } catch { /* not valid */ } }
     else if (known && o.values && typeof o.values === 'object') { S.type = o.type; const v = {}; TYPES.find((t) => t.id === o.type).fields.forEach((f) => { const x = o.values[f.id]; if (typeof x === 'string' || typeof x === 'boolean') v[f.id] = x; }); S.values[o.type] = v; }
-    else if (typeof o.data === 'string') S.raw = o.data.slice(0, 3000);
+    else if (typeof o.data === 'string') S.raw = o.data;
     if (o.design) S.design = QRArt.normalize(o.design);
   }
   async function openProject(file) {
@@ -297,7 +350,7 @@
   const stampName = () => `qr-${S.vault ? 'vault' : S.raw ? 'code' : S.type}-${new Date().toISOString().slice(0, 10)}`;
   function sizes() {
     const f = $('format').value, s = $('size'), old = s.value;
-    s.innerHTML = f === 'pdf' ? [3, 5, 8, 10, 15, 20, 30].map((c) => `<option value="${c}" ${c === 10 ? 'selected' : ''}>${c} cm</option>`).join('') : f === 'svg' ? `<option value="0">${lang() === 'it' ? 'Qualsiasi' : 'Any size'}</option>` : [512, 1024, 2048, 4096].map((p) => `<option value="${p}" ${p === 1024 ? 'selected' : ''}>${p} px</option>`).join('');
+    s.innerHTML = f === 'pdf' ? [3, 5, 8, 10, 15, 20, 30, 50, 70, 100, 200].map((c) => `<option value="${c}" ${c === 10 ? 'selected' : ''}>${c} cm</option>`).join('') : f === 'poster' ? [40, 60, 80, 100, 150, 200].map((c) => { const h = (scene || { w: 1, h: 1 }), t = QRPdf.tiles(c * 10, c * 10 * h.h / h.w); return `<option value="${c}">${c} cm · ${t.n} ${lang() === 'it' ? 'fogli' : 'sheets'}</option>`; }).join('') : f === 'svg' ? `<option value="0">${lang() === 'it' ? 'Qualsiasi' : 'Any size'}</option>` : [512, 1024, 2048, 4096, 8192].map((p) => `<option value="${p}" ${p === 1024 ? 'selected' : ''}>${p} px</option>`).join('');
     s.disabled = f === 'svg'; if ([...s.options].some((o) => o.value === old)) s.value = old;
   }
   async function download() {
@@ -305,9 +358,9 @@
     const f = $('format').value, n = Number($('size').value), s = scene;
     if (lastCheck && lastCheck.score < 2 && !confirm(lang() === 'it' ? 'Il controllo non riesce quasi mai a leggere questo codice. Scaricarlo lo stesso?' : 'The check can hardly ever read this code. Download it anyway?')) return;
     try {
-      QRExport.save(f === 'pdf' ? await QRExport.pdfOne(s, n) : await QRExport.image(s, f, n), `${stampName()}.${f}`);
-      remember(false); toast(`${f.toUpperCase()} file downloaded.`, `File ${f.toUpperCase()} scaricato.`);
-    } catch { toast('The browser could not create this file. Try PNG.', 'Il browser non è riuscito a creare questo file. Prova PNG.', true); }
+      QRExport.save(f === 'pdf' ? await QRPdf.one(s, n) : f === 'poster' ? await QRPdf.poster(s, n) : await QRExport.image(s, f, n), `${stampName()}.${f === 'poster' ? 'poster.pdf' : f}`);
+      remember(false); toast(...(f === 'poster' ? ['Poster downloaded: print the sheets at 100%, cut along the marks and join them.', 'Poster scaricato: stampa i fogli al 100%, taglia lungo i segni e uniscili.'] : [`${f.toUpperCase()} file downloaded.`, `File ${f.toUpperCase()} scaricato.`]));
+    } catch { toast('This device cannot create such a large picture. Choose a smaller size, or SVG and PDF, which stay sharp at any size.', 'Questo dispositivo non riesce a creare un’immagine così grande. Scegli una misura più piccola, oppure SVG e PDF, nitidi a ogni grandezza.', true); }
   }
   async function copyImage() {
     if (!scene) return;
@@ -317,6 +370,19 @@
   async function share() {
     if (!scene) return;
     try { await navigator.share({ files: [new File([await QRExport.image(scene, 'png', 1024)], stampName() + '.png', { type: 'image/png' })] }); } catch (e) { if (e.name !== 'AbortError') toast('Sharing did not work.', 'Condivisione non riuscita.', true); }
+  }
+
+  // ---- the board: this code goes there, or comes back changed ----
+  function boardLink(x) {
+    fromBoard = x; try { if (x) sessionStorage.setItem('qr-art-edit', JSON.stringify(x)); else sessionStorage.removeItem('qr-art-edit'); } catch { /* storage blocked */ }
+    $('to-board').classList.toggle('btn--primary', !!x); $('to-board').innerHTML = ic(x ? 'check' : 'diagram-project') + '<span>' + (x ? B('Update the board', 'Aggiorna la tavola') : B('To the board', 'Sulla tavola')) + '</span>';
+  }
+  async function toBoard() {
+    if (!scene) return; const D = S.design;
+    try {
+      await QRStore.send('add', { data: current, type: S.type, values: S.vault || S.raw ? null : values(), design: D, logo: D.logo === 'image' && S.images.logo ? S.images.logo.src : null, bg: /image|photo/.test(D.bgMode) && S.images.bg ? S.images.bg.src : null, edit: fromBoard });
+      boardLink(null); location.href = '/board/?add=1';
+    } catch { toast('The browser does not allow saving, so the board cannot be used here.', 'Il browser non consente di salvare, quindi qui la tavola non si può usare.', true); }
   }
 
   // ---- series ----
@@ -347,7 +413,7 @@
         const s = QRArt.build(x.data, Object.assign({}, D, { frameText: text }), images); if (s.ok) good.push([x, s]); else bad.push(x.name);
       });
       if (!good.length) throw new Error('empty');
-      if (batch.out === 'pdf') QRExport.save(await QRExport.pdfSheet(good.map((g) => g[1]), batch.cols, tick), 'qr-series.pdf');
+      if (batch.out === 'pdf') QRExport.save(await QRPdf.sheet(good.map((g) => g[1]), batch.cols, tick), 'qr-series.pdf');
       else {
         const files = [];
         for (const [x, s] of good) {
@@ -375,8 +441,13 @@
 
   const ACT = {
     fix: improve, batch: runBatch, export: exportProject,
-    protect() { const c = content(); try { sessionStorage.setItem('qr-protect', JSON.stringify({ type: S.type, data: c.data || '', design: S.design })); } catch { /* storage blocked */ } location.href = '/protect/'; },
+    'to-password'() { renderPanel('password'); $('l-p') && $('l-p').focus({ preventScroll: true }); }, 'to-content'() { renderPanel('content'); },
     unlock() { S.vault = ''; S.raw = ''; renderPanel(); commit(); },
+    'lock-go': lockGo, 'lock-eye'() { lock.show = !lock.show; renderPanel(); }, 'lock-hide'() { lock.made = ''; renderPanel(); },
+    'lock-gen'() { lock.auto = lock.p = lock.p2 = VaultQR.generate(); lock.show = true; renderPanel(); },
+    async 'lock-copy'() { try { await navigator.clipboard.writeText(lock.made); toast('Password copied.', 'Password copiata.'); } catch { toast('Select it and copy it by hand.', 'Selezionala e copiala a mano.', true); } },
+    'lock-off'() { S.vault = ''; lock.made = ''; renderPanel('content'); commit(); toast('The code has no password now: encrypt it again when you have finished.', 'Ora il codice è senza password: cifralo di nuovo quando hai finito.', true); },
+    'lock-file'() { QRExport.save(new Blob([S.vault + '\n'], { type: 'application/octet-stream' }), stampName() + '.vaultqr'); },
     'save-style'() {
       const list = store.get('qr-art-styles', []), d = Object.assign({}, S.design); if (d.logo === 'image') d.logo = 'none'; if (/image|photo/.test(d.bgMode)) d.bgMode = 'solid';
       list.unshift({ name: ($('style-name').value.trim() || (lang() === 'it' ? 'Stile' : 'Style') + ' ' + (list.length + 1)).slice(0, 30), design: d });
@@ -388,9 +459,10 @@
   ['eyeC', 'ballC', 'logoC'].forEach((k) => { ACT['own-' + k] = () => setDesign({ [k]: k === 'ballC' && S.design.eyeC ? S.design.eyeC : S.design.c1 }); ACT['auto-' + k] = () => setDesign({ [k]: null }); });
 
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-act],[data-set],[data-type],[data-tpl],[data-mine],[data-unmine],[data-pal],[data-hist],[data-unhist],[data-batch]'); if (!b || b.disabled) return;
+    const b = e.target.closest('[data-act],[data-set],[data-type],[data-tpl],[data-mine],[data-unmine],[data-pal],[data-hist],[data-unhist],[data-batch],[data-level]'); if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.act) return ACT[d.act] && ACT[d.act]();
+    if (d.level) { lock.level = d.level; return renderPanel(); }
     if (d.type) { commit(); S.type = d.type; renderPanel(); return commit(); }
     if (d.set) { const i = d.set.indexOf(':'), k = d.set.slice(0, i), v = d.set.slice(i + 1); setDesign({ [k]: v }); if (k === 'logo' && v === 'text') $('logo-text').focus(); if (k === 'bgMode' && /image|photo/.test(v) && !S.images.bg) $('panel-body').querySelector('[data-file="bg"]').click(); return; }
     if (d.tpl) { const t = QRTemplates.list.find((x) => x.id === d.tpl); S.design = QRArt.normalize(Object.assign({ frameText: S.design.frameText }, QRTemplates.design(t, lang()))); render(); return commit(); }
@@ -404,6 +476,7 @@
   $('panel').addEventListener('input', (e) => {
     const t = e.target, d = t.dataset;
     if (d.f) { values()[d.f] = t.type === 'checkbox' ? t.checked : t.value; if (S.type === 'wifi' && d.f === 'sec') renderPanel(); render(); return later(); }
+    if (d.lock) { lock[d.lock] = t.value; lockSay(); return meter(); }
     if (d.num) { t.closest('.slide').querySelector('output').textContent = t.value + d.unit; return setDesign({ [d.num]: Number(t.value) }, false); }
     if (d.color) { const h = t.parentNode.querySelector('[data-hex]'); h.value = t.value; h.removeAttribute('aria-invalid'); return setDesign({ [d.color]: t.value }, false); }
     if (d.hex) { let v = t.value.trim(); if (v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map((x) => x + x).join(''); const good = /^#[0-9a-f]{6}$/i.test(v); t.setAttribute('aria-invalid', String(!good)); if (good) { t.parentNode.querySelector('[data-color]').value = v; setDesign({ [d.hex]: v }, false); } return; }
@@ -421,9 +494,9 @@
   });
   $('grade').onclick = () => $('check').scrollIntoView({ block: 'center' });
   $('undo').onclick = undo; $('redo').onclick = redo; $('surprise').onclick = surprise;
-  $('reset').onclick = () => { S.type = 'url'; S.values = {}; S.vault = ''; S.raw = ''; S.images = { logo: null, bg: null }; S.design = QRArt.normalize(QRTemplates.design(QRTemplates.list[1], lang())); renderPanel('content'); commit(); };
+  $('reset').onclick = () => { S.type = 'url'; S.values = {}; S.vault = ''; S.raw = ''; lock.code = lock.made = lock.p = lock.p2 = ''; boardLink(null); S.images = { logo: null, bg: null }; S.design = QRArt.normalize(QRTemplates.design(QRTemplates.list[1], lang())); renderPanel('content'); commit(); };
   $('download').onclick = download; $('copy').onclick = copyImage; $('save').onclick = () => remember(true); $('share').onclick = share;
-  $('format').onchange = sizes;
+  $('format').onchange = sizes; $('to-board').onclick = toBoard;
   if (!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] }))) $('share').hidden = true;
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !/range|color|checkbox/.test(e.target.type)) return;
@@ -436,9 +509,17 @@
   const q = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), text = hash.get('text'), vq = hash.get('vqr');
   const tpl = QRTemplates.list.find((t) => t.id === q.get('t'));
   if (vq) { put({ vault: vq }); try { const d = JSON.parse(sessionStorage.getItem('qr-protect-design')); if (d) S.design = QRArt.normalize(d); } catch { /* no design */ } }
-  else if (text) { const s = text.slice(0, 2000), url = /^https?:\/\/\S+$/i.test(s.trim()); put({ type: url ? 'url' : 'text', values: url ? { url: s.trim() } : { text: s } }); }
+  else if (text) { const s = text.slice(0, 6000), url = /^https?:\/\/\S+$/i.test(s.trim()); put({ type: url ? 'url' : 'text', values: url ? { url: s.trim() } : { text: s } }); }
   else if (!tpl) try { const d = JSON.parse(sessionStorage.getItem('qr-art-draft')); if (d) { put({ type: d.type, values: (d.values || {})[d.type], vault: d.vault, data: d.raw, design: Object.assign({}, d.design, d.design && d.design.logo === 'image' ? { logo: 'none' } : {}) }); } } catch { /* no draft */ }
   if (tpl) S.design = QRArt.normalize(QRTemplates.design(tpl, lang()));
-  if (location.hash || q.has('t')) window.history.replaceState(null, '', location.pathname);
+  if (location.hash || location.search) window.history.replaceState(null, '', location.pathname);
+  try { boardLink(q.has('new') ? null : JSON.parse(sessionStorage.getItem('qr-art-edit'))); } catch { boardLink(null); }
   sizes(); renderPanel(vq ? 'templates' : 'content'); render(); commit();
+  if (q.has('board')) (async () => {
+    try {
+      const o = await QRStore.take('edit'); if (!o) return;
+      const [logo, bg] = await Promise.all([fromData(o.logo, 600), fromData(o.bg, 1400, true)]);
+      S.images = { logo, bg }; put(Object.assign({}, o, { vault: String(o.data).includes('#VQR1.') ? o.data : null })); past.length = 0; boardLink(o.edit); renderPanel('content'); render(); commit();
+    } catch { toast('The code could not be loaded from the board.', 'Non è stato possibile caricare il codice dalla tavola.', true); }
+  })();
 })();
