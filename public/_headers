@@ -4,7 +4,7 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-SnMO9nEoJEJhTBjANzMkToZJUQ+Mk7GpNQmCc4eSwGE=' 'sha256-+F58Z3PMt4KnFvUZZFiyjRhialvnlwpwfmMxcDbPiuU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-IsDF5BzySy8szNMn6dLG/8kQXBpnOVHmzSJLyZ2Mvxs=' 'sha256-+F58Z3PMt4KnFvUZZFiyjRhialvnlwpwfmMxcDbPiuU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'
   Cross-Origin-Opener-Policy: same-origin
 
 /vs-kit.*

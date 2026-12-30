@@ -23,6 +23,8 @@
   var LEVELS = { standard: 3, high: 6, max: 10 }; // Argon2 passes: every Vault Semplice app reads 2 to 10
   var HEADER = 3, SALT = 16, NONCE = 12, TAG = 16;
   var MAX_BYTES = 2000;   // what still fits in the largest QR code once encrypted
+  // The longest code any Vault Semplice app makes: longer input is refused before any work.
+  var MAX_CODE_BYTES = HEADER + SALT + NONCE + TAG + Math.ceil((MAX_BYTES + 1) / 16) * 16;
   var EASY_BYTES = 500;   // up to here phones read the code without effort
   var MIN_PASSWORD = 10, MAX_PASSWORD = 128;
 
@@ -46,13 +48,14 @@
   }
 
   function fromB64url(text) {
-    if (!/^[A-Za-z0-9_-]+$/.test(text)) throw fail('not_vault_qr');
+    if (text.length > Math.ceil(MAX_CODE_BYTES * 4 / 3) || !/^[A-Za-z0-9_-]+$/.test(text)) throw fail('not_vault_qr');
     var s = text.replace(/-/g, '+').replace(/_/g, '/');
     while (s.length % 4) s += '=';
     var bin;
     try { bin = atob(s); } catch (e) { throw fail('damaged'); }
     var out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    if (toB64url(out) !== text) throw fail('damaged');
     return out;
   }
 
@@ -69,8 +72,8 @@
   }
 
   function checkPassword(password) {
-    if (typeof password !== 'string' || password.length < MIN_PASSWORD) throw fail('short_password');
-    if (password.length > MAX_PASSWORD) throw fail('long_password');
+    if (typeof password !== 'string' || password.normalize('NFC').length < MIN_PASSWORD) throw fail('short_password');
+    if (password.normalize('NFC').length > MAX_PASSWORD) throw fail('long_password');
   }
 
   // Returns the code "VQR1.<data>". level: 'standard' (default), 'high' or 'max'.
@@ -98,12 +101,13 @@
 
   // Accepts the full link, "#VQR1..." or the bare code. Returns { bytes, version, memLog2, passes }.
   function parse(input) {
-    var text = String(input || '').trim();
+    if (typeof input !== 'string' || input.length > 64 * 1024) throw fail('damaged');
+    var text = input.trim();
     var at = text.indexOf(PREFIX);
     if (at === -1) throw fail('not_vault_qr');
-    var data = text.slice(at + PREFIX.length).split(/[\s&?]/)[0];
+    var data = text.slice(at + PREFIX.length).split(/[\s&?#]/)[0];
     var bytes = fromB64url(data);
-    if (bytes.length < HEADER + SALT + NONCE + TAG + 16) throw fail('damaged');
+    if (bytes.length < HEADER + SALT + NONCE + TAG + 16 || bytes.length > MAX_CODE_BYTES || (bytes.length - HEADER - SALT - NONCE - TAG) % 16 !== 0) throw fail('damaged');
     if (bytes[0] !== VERSION) throw fail('unsupported');
     // Refuse parameters a forged code could use to freeze the phone or weaken the key.
     if (bytes[1] < 15 || bytes[1] > 18 || bytes[2] < 2 || bytes[2] > 10) throw fail('unsupported');
@@ -123,14 +127,17 @@
     } catch (e) { throw fail('wrong_password'); }
     var end = plain.length;
     while (end > 0 && plain[end - 1] === 0) end--;
-    try { return dec.decode(plain.subarray(0, end)); } catch (e) { throw fail('damaged'); }
+    try {
+      if (!end || end > MAX_BYTES || plain.length !== Math.ceil((end + 1) / 16) * 16 || plain.subarray(0, end).indexOf(0) !== -1) throw fail('damaged');
+      return dec.decode(plain.subarray(0, end));
+    } catch (e) { throw fail('damaged'); } finally { plain.fill(0); }
   }
 
   function link(code) { return OPEN_URL + code; }
 
   // WIFI:S:<ssid>;T:<type>;P:<password>;H:<hidden>;;  with \ escapes
   function parseWifi(text) {
-    var body = text.slice(5), fields = {}, key = '', val = '', inKey = true;
+    var body = text.slice(5), fields = Object.create(null), key = '', val = '', inKey = true;
     for (var i = 0; i < body.length; i++) {
       var ch = body[i];
       if (ch === '\\' && i + 1 < body.length) { (inKey ? (key += body[++i]) : (val += body[++i])); continue; }
@@ -147,7 +154,7 @@
     if (/^https?:\/\//i.test(text) && !/\s/.test(text)) {
       try {
         var u = new URL(text);
-        if (u.protocol === 'http:' || u.protocol === 'https:') return { kind: 'link', url: u.href, host: u.hostname, secure: u.protocol === 'https:' };
+        if ((u.protocol === 'http:' || u.protocol === 'https:') && !u.username && !u.password) return { kind: 'link', url: u.href, host: u.hostname, secure: u.protocol === 'https:' };
       } catch (e) { /* not a valid URL: shown as text */ }
     }
     if (/^WIFI:/i.test(text)) return Object.assign({ kind: 'wifi' }, parseWifi(text));
@@ -158,7 +165,7 @@
   // freeze during Argon2 and the memory with the password and the key is thrown away.
   function away(op, args) {
     return new Promise(function (res, rej) {
-      var w = new root.Worker('/vault-worker.js?v=5'), end = function () { clearTimeout(timer); w.terminate(); };
+      var w = new root.Worker('/vault-worker.js?v=7'), end = function () { clearTimeout(timer); w.terminate(); };
       var timer = setTimeout(function () { end(); rej(fail('failed')); }, 120000);
       w.onmessage = function (e) { end(); if (e.data.code) rej(fail(e.data.code)); else res(e.data.out); };
       w.onerror = function (e) { if (e.preventDefault) e.preventDefault(); end(); rej(fail('no_argon2')); };

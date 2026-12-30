@@ -1,6 +1,6 @@
 {
   "name": "qr-art-studio",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "private": true,
   "description": "Free QR code studio that runs in the browser: custom designs, passwords, and a board to arrange, connect and print codes.",
   "license": "PolyForm-Noncommercial-1.0.0",

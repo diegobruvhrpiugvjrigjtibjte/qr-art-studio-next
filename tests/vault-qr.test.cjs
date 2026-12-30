@@ -79,3 +79,14 @@ test('opens the shared Vault QR sample codes of every Vault Semplice app', async
     assert.equal(await VaultQR.open(v.link, pw), v.content, v.name);
   }
 });
+
+test('altered and deceptive codes are refused', async () => {
+  const code = await VaultQR.seal('ciao', PW);
+  assert.throws(() => VaultQR.parse(code + 'AAAA'), { code: 'damaged' }, 'extra bytes');
+  assert.throws(() => VaultQR.parse('VQR1.' + 'A'.repeat(4000)), { code: 'not_vault_qr' }, 'too long');
+  assert.throws(() => VaultQR.parse('x'.repeat(70000)), { code: 'damaged' });
+  const max = 'a'.repeat(2000);
+  assert.equal(await VaultQR.open(await VaultQR.seal(max, PW), PW), max, 'the longest content opens');
+  assert.equal(VaultQR.classify('https://bank.example@evil.example/').kind, 'text');
+  assert.equal(VaultQR.classify('WIFI:__proto__:x;S:Casa;;').ssid, 'Casa');
+});

@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.1.1 — 2026-12-30
+
+- Stricter reading of encrypted codes: altered or oversized codes are refused before any work, and the padding is checked.
+- A link with a user name inside, the kind used to imitate another site, is shown as text and cannot be opened with a click.
+- The length of a password is counted the same way in every Vault Semplice app, also with accented letters.
+- A sixth shared sample code, 2000 bytes long, keeps this reader and the other apps in line.
+
 ## 4.1.0 — 2026-12-28
 
 - Right-button menus in the board and in the studio: on the sheet, on items and connections, on the sheet names at the
