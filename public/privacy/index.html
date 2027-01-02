@@ -15,6 +15,7 @@
 <script>!function(d){var p={};try{p=JSON.parse(localStorage.getItem('vs-site-prefs')||'{}')}catch(e){}var t=p.theme||'light';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;var l=p.lang||'en';d.dataset.lang=l;d.lang=l}(document.documentElement)</script>
 <link rel="stylesheet" href="/vs-kit.css?v=7">
 <link rel="stylesheet" href="/qr.css?v=7">
+<script src="/vs-bridge.js" defer></script>
 </head>
 <body>
 <header class="vs-top"><div class="vs-top__in">

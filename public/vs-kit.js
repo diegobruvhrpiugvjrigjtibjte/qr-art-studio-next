@@ -13,9 +13,13 @@
     { id: 'notch', name: 'NotchIsland', url: 'https://notch-island.vaultsemplice.com/' },
     { id: 'safe', name: 'Vault Safe', url: 'https://safe.vaultsemplice.com/' },
     { id: 'qr', name: 'QR Art Studio', url: 'https://qr-art-studio.vaultsemplice.com/' },
+    { id: 'music', name: 'Vault Music Studio', url: 'https://music.vaultsemplice.com/' },
+    { id: 'creative', name: 'Vault Creative Studio', url: 'https://studio.vaultsemplice.com/' },
     { id: 'pdf', name: 'Vault PDF Studio', url: 'https://pdf-studio.vaultsemplice.com/' },
     { id: 'lab', name: 'Vault File Lab', url: 'https://file-lab.vaultsemplice.com/' },
     { id: 'repair', name: 'Vault Repair Lab', url: 'https://repair-lab.vaultsemplice.com/' },
+    { id: 'drop', name: 'Vault Drop', url: 'https://drop.vaultsemplice.com/' },
+    { id: 'airbridge', name: 'Vault AirBridge', url: 'https://airbridge.vaultsemplice.com/' },
     { id: 'trailsense', name: 'TrailSense', url: 'https://trailsense.vaultsemplice.com/' },
     { id: 'ir', name: 'IR Remote TV', url: 'https://ir-remote-tv.vaultsemplice.com/' },
     { id: 'repoboss', name: 'RepoBoss', url: 'https://repoboss.vaultsemplice.com/' },
@@ -68,7 +72,7 @@
     if (rights && !rights.childNodes.length) {
       const name = foot.getAttribute('data-vs-name') || '';
       const lic = foot.getAttribute('data-vs-license');
-      rights.innerHTML = `© 2026 ${name}${lic ? ' · ' + lic : ''} · <span data-vs-t="part"></span> <a href="${VS}/progetti" data-vs-t="vaultName"></a>`;
+      rights.innerHTML = `© ${new Date().getFullYear()} ${name}${lic ? ' · ' + lic : ''} · <span data-vs-t="part"></span> <a href="${VS}/progetti" data-vs-t="vaultName"></a>`;
     }
   }
 

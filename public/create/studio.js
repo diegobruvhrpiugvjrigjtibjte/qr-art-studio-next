@@ -502,13 +502,16 @@
   $('reset').onclick = startOver;
 
   // ---- right button: our menu instead of the one of the browser (text fields keep theirs, to paste and correct) ----
-  const menu = $('menu'), MENU = { download, copy: copyImage, save: () => remember(true), board: toBoard, undo, redo, surprise, fresh: startOver, project: exportProject, fix: improve };
+  // the picture of the code goes to another program of the family, and the other way round: a picture that arrives becomes the logo
+  const hand = () => window.VSBridge && VSBridge.menu(null, async () => new File([await QRExport.image(scene, 'png', 2048)], `${stampName()}.png`, { type: 'image/png' }), { like: { name: `${stampName()}.png`, type: 'image/png' } });
+  window.vsBridgeFeed = async (l) => { const f = l[0]; if (/\.qrart$/i.test(f.name)) return openProject(f); try { const p = await loadPicture(f, 600, false); S.images = Object.assign({}, S.images, { logo: p }); setDesign({ logo: 'image' }); toast('Your picture is in the centre of the code.', 'La tua immagine è al centro del codice.'); } catch { toast('This picture cannot be opened. Try PNG or JPG.', 'Questa immagine non si apre. Prova PNG o JPG.', true); } };
+  const menu = $('menu'), MENU = { hand, download, copy: copyImage, save: () => remember(true), board: toBoard, undo, redo, surprise, fresh: startOver, project: exportProject, fix: improve };
   const closeMenu = () => { menu.hidden = true; };
   document.addEventListener('contextmenu', (e) => {
     if (e.target.closest('textarea, input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=file])')) return;
     e.preventDefault(); if (e.target.closest('#menu')) return;
     const row = (k, i, en, it, off, key = '') => `<button type="button" data-m="${k}" ${off ? 'disabled' : ''}>${ic(i)}${B(en, it)}<kbd>${key}</kbd></button>`, no = !scene;
-    menu.innerHTML = row('download', 'download', 'Download', 'Scarica', no) + row('copy', 'copy', 'Copy the picture', 'Copia l’immagine', no) + row('save', 'floppy-disk', 'Save in this browser', 'Salva in questo browser', no) + row('board', 'diagram-project', fromBoard ? 'Update the board' : 'Put it on the board', fromBoard ? 'Aggiorna la tavola' : 'Metti sulla tavola', no)
+    menu.innerHTML = row('download', 'download', 'Download', 'Scarica', no) + row('copy', 'copy', 'Copy the picture', 'Copia l’immagine', no) + row('hand', 'arrow-right', 'Open the picture in…', 'Apri l’immagine in…', no) + row('save', 'floppy-disk', 'Save in this browser', 'Salva in questo browser', no) + row('board', 'diagram-project', fromBoard ? 'Update the board' : 'Put it on the board', fromBoard ? 'Aggiorna la tavola' : 'Metti sulla tavola', no)
       + '<hr>' + row('undo', 'rotate-left', 'Undo', 'Annulla', past.length < 2, 'Ctrl Z') + row('redo', 'rotate-right', 'Redo', 'Ripeti', !future.length, 'Ctrl Y') + row('surprise', 'wand-magic-sparkles', 'Random look', 'Grafica a caso') + '<hr>' + row('project', 'file-arrow-down', 'Save the project as a file', 'Salva il progetto in un file') + row('fresh', 'plus', 'New code', 'Nuovo codice');
     menu.hidden = false; const r = menu.getBoundingClientRect(); menu.style.left = Math.max(8, Math.min(e.clientX, innerWidth - r.width - 8)) + 'px'; menu.style.top = Math.max(8, Math.min(e.clientY, innerHeight - r.height - 8)) + 'px';
     const f = menu.querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true });
